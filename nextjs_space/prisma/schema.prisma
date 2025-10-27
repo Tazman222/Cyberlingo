@@ -1,0 +1,345 @@
+generator client {
+    provider = "prisma-client-js"
+    binaryTargets = ["native", "linux-musl-arm64-openssl-3.0.x"]
+    output = "/home/ubuntu/cyberlingo/nextjs_space/node_modules/.prisma/client"
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+// NextAuth.js models
+model Account {
+  id                String  @id @default(cuid())
+  userId            String  @map("user_id")
+  type              String
+  provider          String
+  providerAccountId String  @map("provider_account_id")
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique @map("session_token")
+  userId       String   @map("user_id")
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verificationtokens")
+}
+
+// Cyberlingo Core Models
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  passwordHash  String?   @map("password_hash")
+  username      String?   @unique
+  displayName   String?   @map("display_name")
+  emailVerified DateTime? @map("email_verified")
+  image         String?
+  
+  // Gamification fields
+  xp            Int       @default(0)
+  level         Int       @default(1)
+  currentStreak Int       @default(0) @map("current_streak")
+  longestStreak Int       @default(0) @map("longest_streak")
+  lastLogin     DateTime? @map("last_login")
+  
+  // Subscription fields
+  subscriptionTier String @default("free") @map("subscription_tier") // free, pro
+  subscriptionEnds DateTime? @map("subscription_ends")
+  
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  accounts      Account[]
+  sessions      Session[]
+  progress      UserProgress[]
+  srsCards      SrsCard[]
+  stats         UserStats?
+  achievements  Achievement[]
+  friendships   Friendship[] @relation("UserFriendships")
+  friendOf      Friendship[] @relation("FriendFriendships")
+  leaderboardEntries LeaderboardEntry[]
+  studySessions StudySession[]
+
+  @@map("users")
+}
+
+model Domain {
+  id          String @id @default(cuid())
+  name        String
+  description String
+  order       Int
+  icon        String
+  color       String @default("#00D9FF")
+  isActive    Boolean @default(true) @map("is_active")
+  
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  lessons     Lesson[]
+  questions   Question[]
+  flashcards  Flashcard[]
+
+  @@map("domains")
+}
+
+model Lesson {
+  id               String @id @default(cuid())
+  domainId         String @map("domain_id")
+  title            String
+  description      String
+  content          String @db.Text
+  order            Int
+  estimatedMinutes Int @map("estimated_minutes")
+  difficulty       String @default("beginner") // beginner, intermediate, advanced
+  isActive         Boolean @default(true) @map("is_active")
+  
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  domain    Domain @relation(fields: [domainId], references: [id], onDelete: Cascade)
+  questions Question[]
+  progress  UserProgress[]
+
+  @@unique([domainId, title])
+  @@map("lessons")
+}
+
+model Question {
+  id           String   @id @default(cuid())
+  lessonId     String?  @map("lesson_id")
+  domainId     String   @map("domain_id")
+  type         String   // mcq, scenario, true_false, fill_blank, drag_drop
+  questionText String   @map("question_text") @db.Text
+  options      Json?    // JSON array for MCQ options
+  correctAnswer String  @map("correct_answer")
+  explanation  String   @db.Text
+  difficulty   String   @default("medium") // easy, medium, hard
+  points       Int      @default(10)
+  isActive     Boolean  @default(true) @map("is_active")
+  
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  lesson    Lesson? @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  domain    Domain @relation(fields: [domainId], references: [id], onDelete: Cascade)
+
+  @@map("questions")
+}
+
+model Flashcard {
+  id         String @id @default(cuid())
+  domainId   String @map("domain_id")
+  front      String @db.Text
+  back       String @db.Text
+  difficulty String @default("medium") // easy, medium, hard
+  tags       String[]
+  isActive   Boolean @default(true) @map("is_active")
+  
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  domain   Domain @relation(fields: [domainId], references: [id], onDelete: Cascade)
+  srsCards SrsCard[]
+
+  @@map("flashcards")
+}
+
+model UserProgress {
+  id          String @id @default(cuid())
+  userId      String @map("user_id")
+  lessonId    String @map("lesson_id")
+  completed   Boolean @default(false)
+  score       Float?  // 0.0 to 1.0
+  timeSpent   Int?    @map("time_spent") // in seconds
+  attempts    Int     @default(1)
+  
+  completedAt DateTime? @map("completed_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  // Relations
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+  @@map("user_progress")
+}
+
+model SrsCard {
+  id             String @id @default(cuid())
+  userId         String @map("user_id")
+  flashcardId    String @map("flashcard_id")
+  easeFactor     Float  @default(2.5) @map("ease_factor")
+  interval       Int    @default(1) // days
+  repetitions    Int    @default(0)
+  nextReviewDate DateTime @map("next_review_date")
+  lastReviewed   DateTime? @map("last_reviewed")
+  quality        Int?   // 0-5 (SM-2 algorithm)
+  
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  flashcard Flashcard @relation(fields: [flashcardId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, flashcardId])
+  @@map("srs_cards")
+}
+
+model UserStats {
+  id                String @id @default(cuid())
+  userId            String @unique @map("user_id")
+  totalXp           Int    @default(0) @map("total_xp")
+  questionsAnswered Int    @default(0) @map("questions_answered")
+  questionsCorrect  Int    @default(0) @map("questions_correct")
+  accuracyRate      Float  @default(0.0) @map("accuracy_rate") // 0.0 to 1.0
+  totalStudyTime    Int    @default(0) @map("total_study_time") // in seconds
+  lessonsCompleted  Int    @default(0) @map("lessons_completed")
+  streakData        Json?  @map("streak_data") // Store streak history
+  
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_stats")
+}
+
+model Achievement {
+  id       String @id @default(cuid())
+  userId   String @map("user_id")
+  badgeType String @map("badge_type") // streak_3, streak_7, streak_30, first_lesson, domain_master, etc.
+  title    String
+  description String
+  iconUrl  String? @map("icon_url")
+  xpReward Int @default(0) @map("xp_reward")
+  
+  earnedAt DateTime @default(now()) @map("earned_at")
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("achievements")
+}
+
+model StudySession {
+  id          String @id @default(cuid())
+  userId      String @map("user_id")
+  startTime   DateTime @map("start_time")
+  endTime     DateTime? @map("end_time")
+  xpGained    Int @default(0) @map("xp_gained")
+  questionsAnswered Int @default(0) @map("questions_answered")
+  questionsCorrect  Int @default(0) @map("questions_correct")
+  sessionType String @default("lesson") @map("session_type") // lesson, practice, flashcards, exam
+  sessionData Json? @map("session_data") // Store session-specific data
+  
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("study_sessions")
+}
+
+model Avatar {
+  id            String @id @default(cuid())
+  name          String @unique
+  displayName   String @map("display_name")
+  role          String
+  specialization String
+  description   String
+  imageUrl      String @map("image_url")
+  voiceSettings Json  @map("voice_settings") // TTS configuration
+  personality   Json  // Personality traits and catchphrases
+  domains       String[] // Array of domain IDs they specialize in
+  isActive      Boolean @default(true) @map("is_active")
+  
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("avatars")
+}
+
+// Social Features
+model Friendship {
+  id         String @id @default(cuid())
+  userId     String @map("user_id")
+  friendId   String @map("friend_id")
+  status     String @default("pending") // pending, accepted, blocked
+  
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  user   User @relation("UserFriendships", fields: [userId], references: [id], onDelete: Cascade)
+  friend User @relation("FriendFriendships", fields: [friendId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, friendId])
+  @@map("friendships")
+}
+
+model Leaderboard {
+  id          String @id @default(cuid())
+  name        String
+  type        String // weekly, monthly, all_time, domain_specific
+  domainId    String? @map("domain_id")
+  startDate   DateTime @map("start_date")
+  endDate     DateTime? @map("end_date")
+  isActive    Boolean @default(true) @map("is_active")
+  
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  entries LeaderboardEntry[]
+
+  @@map("leaderboards")
+}
+
+model LeaderboardEntry {
+  id            String @id @default(cuid())
+  leaderboardId String @map("leaderboard_id")
+  userId        String @map("user_id")
+  rank          Int
+  score         Int
+  
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  leaderboard Leaderboard @relation(fields: [leaderboardId], references: [id], onDelete: Cascade)
+  user        User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([leaderboardId, userId])
+  @@map("leaderboard_entries")
+}
