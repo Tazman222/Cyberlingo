@@ -2608,6 +2608,111 @@ Balance between:
       }
     }
 
+    // Seed achievements
+    console.log('🏆 Seeding achievements...');
+    const achievementsData = [
+      // Learning Achievements
+      {
+        id: 'ach-first-lesson',
+        name: 'First Steps',
+        description: 'Complete your first lesson',
+        category: 'learning' as const,
+        icon: '🎯',
+        requirement: JSON.stringify({ type: 'lessons_completed', value: 1 }),
+        xpReward: 50,
+        rarity: 'common' as const
+      },
+      {
+        id: 'ach-five-lessons',
+        name: 'Getting Started',
+        description: 'Complete 5 lessons',
+        category: 'learning' as const,
+        icon: '📚',
+        requirement: JSON.stringify({ type: 'lessons_completed', value: 5 }),
+        xpReward: 100,
+        rarity: 'common' as const
+      },
+      {
+        id: 'ach-ten-lessons',
+        name: 'Dedicated Learner',
+        description: 'Complete 10 lessons',
+        category: 'learning' as const,
+        icon: '📖',
+        requirement: JSON.stringify({ type: 'lessons_completed', value: 10 }),
+        xpReward: 200,
+        rarity: 'rare' as const
+      },
+      {
+        id: 'ach-3-day-streak',
+        name: 'Consistent',
+        description: 'Maintain a 3-day learning streak',
+        category: 'streak' as const,
+        icon: '🔥',
+        requirement: JSON.stringify({ type: 'streak_days', value: 3 }),
+        xpReward: 75,
+        rarity: 'common' as const
+      },
+      {
+        id: 'ach-7-day-streak',
+        name: 'Committed',
+        description: 'Maintain a 7-day learning streak',
+        category: 'streak' as const,
+        icon: '🔥🔥',
+        requirement: JSON.stringify({ type: 'streak_days', value: 7 }),
+        xpReward: 150,
+        rarity: 'rare' as const
+      },
+      {
+        id: 'ach-1000-xp',
+        name: 'Rising Star',
+        description: 'Earn 1,000 total XP',
+        category: 'mastery' as const,
+        icon: '⭐',
+        requirement: JSON.stringify({ type: 'xp_earned', value: 1000 }),
+        xpReward: 100,
+        rarity: 'common' as const
+      },
+      {
+        id: 'ach-5000-xp',
+        name: 'Expert in Training',
+        description: 'Earn 5,000 total XP',
+        category: 'mastery' as const,
+        icon: '🌟',
+        requirement: JSON.stringify({ type: 'xp_earned', value: 5000 }),
+        xpReward: 500,
+        rarity: 'rare' as const
+      },
+      {
+        id: 'ach-domain-srm',
+        name: 'Risk Management Pro',
+        description: 'Complete all Security and Risk Management lessons',
+        category: 'mastery' as const,
+        icon: '🛡️',
+        requirement: JSON.stringify({ type: 'domain_completed', value: 1, domainId: 'security-risk-management' }),
+        xpReward: 500,
+        rarity: 'epic' as const
+      },
+      {
+        id: 'ach-domain-as',
+        name: 'Asset Security Expert',
+        description: 'Complete all Asset Security lessons',
+        category: 'mastery' as const,
+        icon: '🔒',
+        requirement: JSON.stringify({ type: 'domain_completed', value: 1, domainId: 'asset-security' }),
+        xpReward: 500,
+        rarity: 'epic' as const
+      }
+    ];
+
+    for (const achievementData of achievementsData) {
+      await prisma.achievement.upsert({
+        where: { id: achievementData.id },
+        update: achievementData,
+        create: achievementData
+      });
+    }
+    console.log(`✅ ${achievementsData.length} achievements seeded`);
+
     console.log('🎉 Database seeded successfully!');
   } catch (error) {
     console.error('❌ Error seeding database:', error);

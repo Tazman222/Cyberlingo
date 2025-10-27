@@ -1,204 +1,153 @@
-
 'use client';
 
 import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Brain, Target, Zap, Clock, Trophy, Play } from 'lucide-react';
+import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Progress } from '@/components/ui/progress';
+import {
+  BookOpen,
+  Target,
+  CheckCircle2,
+  XCircle,
+  Clock,
+  Trophy,
+  Zap,
+  RotateCcw,
+  Lightbulb
+} from 'lucide-react';
 
-const practiceTypes = [
-  {
-    id: 'flashcards',
-    title: 'Flashcards',
-    description: 'Quick spaced repetition review of key concepts',
-    icon: Target,
-    color: 'from-purple-500 to-pink-500',
-    difficulty: 'Easy',
-    time: '5-10 min',
-    available: true
-  },
-  {
-    id: 'quick-quiz',
-    title: 'Quick Quiz',
-    description: '10 random questions across all domains',
-    icon: Zap,
-    color: 'from-yellow-500 to-orange-500',
-    difficulty: 'Medium',
-    time: '5-8 min',
-    available: true
-  },
-  {
-    id: 'domain-quiz',
-    title: 'Domain Quiz',
-    description: 'Focused practice on a specific CISSP domain',
-    icon: Brain,
-    color: 'from-blue-500 to-cyan-500',
-    difficulty: 'Medium',
-    time: '10-15 min',
-    available: false
-  },
-  {
-    id: 'mock-exam',
-    title: 'Mock Exam',
-    description: 'Full-length practice exam simulation',
-    icon: Trophy,
-    color: 'from-red-500 to-pink-500',
-    difficulty: 'Hard',
-    time: '3 hours',
-    available: false
-  }
-];
+interface PracticeClientProps {
+  domains: Array<{
+    id: string;
+    name: string;
+    slug: string;
+    icon: string;
+    color: string;
+    questionCount: number;
+  }>;
+}
 
-export function PracticeClient() {
-  const [selectedType, setSelectedType] = useState<string | null>(null);
+export function PracticeClient({ domains }: PracticeClientProps) {
+  const [selectedDomain, setSelectedDomain] = useState<string | null>(null);
+  const [isStarted, setIsStarted] = useState(false);
 
   return (
-    <div className="space-y-8">
-      {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="text-center"
-      >
-        <h1 className="text-3xl font-bold text-white mb-4">Practice & Review</h1>
-        <p className="text-white/70 text-lg max-w-2xl mx-auto">
-          Reinforce your knowledge with interactive practice sessions and flashcard reviews.
-        </p>
-      </motion.div>
+    <div className="min-h-screen p-4 md:p-8">
+      <div className="max-w-4xl mx-auto space-y-8">
+        {/* Header */}
+        <div className="space-y-2">
+          <h1 className="text-4xl font-bold text-cyber-gradient flex items-center gap-3">
+            <Target className="h-10 w-10" />
+            Practice Mode
+          </h1>
+          <p className="text-white/70">Test your knowledge with practice questions</p>
+        </div>
 
-      {/* Practice Types Grid */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.2 }}
-        className="grid grid-cols-1 md:grid-cols-2 gap-6"
-      >
-        {practiceTypes.map((type, index) => {
-          const Icon = type.icon;
-          return (
-            <motion.div
-              key={type.id}
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.4, delay: index * 0.1 }}
-              whileHover={{ scale: type.available ? 1.02 : 1 }}
-              className={`
-                relative overflow-hidden rounded-lg border cursor-pointer
-                ${type.available 
-                  ? 'bg-slate-800/50 border-white/20 hover:border-cyan-400/50' 
-                  : 'bg-slate-900/50 border-white/10 opacity-60'
-                }
-              `}
-              onClick={() => type.available && setSelectedType(type.id)}
-            >
-              <Card className="border-none bg-transparent">
-                <CardHeader className="pb-4">
-                  <div className="flex items-start justify-between">
-                    <div 
-                      className={`w-12 h-12 rounded-lg bg-gradient-to-r ${type.color} flex items-center justify-center mb-4`}
-                    >
-                      <Icon className="h-6 w-6 text-white" />
-                    </div>
-                    {!type.available && (
-                      <span className="text-xs bg-yellow-500/20 text-yellow-400 px-2 py-1 rounded-full">
-                        Coming Soon
-                      </span>
-                    )}
+        {!isStarted ? (
+          <>
+            {/* Stats Overview */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <Card className="glass-card rounded-xl p-6 card-hover">
+                <div className="flex items-center gap-3">
+                  <div className="p-3 rounded-full bg-cyan-500/20 border border-cyan-500/30">
+                    <BookOpen className="h-6 w-6 text-cyan-400" />
                   </div>
-                  <CardTitle className="text-white">{type.title}</CardTitle>
-                  <CardDescription className="text-white/60">
-                    {type.description}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex items-center justify-between text-sm mb-4">
-                    <div className="flex items-center space-x-4">
-                      <span className="text-white/60">
-                        <Clock className="inline h-4 w-4 mr-1" />
-                        {type.time}
-                      </span>
-                      <span className={`
-                        px-2 py-1 rounded-full text-xs
-                        ${type.difficulty === 'Easy' ? 'bg-green-500/20 text-green-400' : 
-                          type.difficulty === 'Medium' ? 'bg-yellow-500/20 text-yellow-400' : 
-                          'bg-red-500/20 text-red-400'}
-                      `}>
-                        {type.difficulty}
-                      </span>
+                  <div>
+                    <div className="text-2xl font-bold text-white">
+                      {domains.reduce((acc, d) => acc + d.questionCount, 0)}
                     </div>
+                    <div className="text-sm text-white/60">Total Questions</div>
                   </div>
-                  
-                  <Button 
-                    className={`w-full ${type.available 
-                      ? `bg-gradient-to-r ${type.color} hover:opacity-90`
-                      : 'bg-slate-700 text-white/40 cursor-not-allowed'
-                    }`}
-                    disabled={!type.available}
-                  >
-                    <Play className="mr-2 h-4 w-4" />
-                    {type.available ? 'Start Practice' : 'Coming Soon'}
-                  </Button>
-                </CardContent>
+                </div>
               </Card>
-              
-              {/* Hover gradient overlay */}
-              {type.available && (
-                <div className={`absolute inset-0 bg-gradient-to-r ${type.color} opacity-0 hover:opacity-10 transition-opacity duration-300`} />
-              )}
-            </motion.div>
-          );
-        })}
-      </motion.div>
 
-      {/* Study Statistics */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.4 }}
-        className="bg-slate-800/50 rounded-lg p-6 border border-white/10"
-      >
-        <h2 className="text-xl font-semibold text-white mb-4">Practice Statistics</h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="text-center">
-            <div className="text-2xl font-bold text-cyan-400 mb-1">0</div>
-            <div className="text-sm text-white/60">Flashcards Reviewed</div>
-          </div>
-          <div className="text-center">
-            <div className="text-2xl font-bold text-green-400 mb-1">0</div>
-            <div className="text-sm text-white/60">Quizzes Taken</div>
-          </div>
-          <div className="text-center">
-            <div className="text-2xl font-bold text-yellow-400 mb-1">0%</div>
-            <div className="text-sm text-white/60">Average Score</div>
-          </div>
-          <div className="text-center">
-            <div className="text-2xl font-bold text-purple-400 mb-1">0</div>
-            <div className="text-sm text-white/60">Hours Practiced</div>
-          </div>
-        </div>
-      </motion.div>
+              <Card className="glass-card rounded-xl p-6 card-hover">
+                <div className="flex items-center gap-3">
+                  <div className="p-3 rounded-full bg-green-500/20 border border-green-500/30">
+                    <Target className="h-6 w-6 text-green-400" />
+                  </div>
+                  <div>
+                    <div className="text-2xl font-bold text-white">Mixed</div>
+                    <div className="text-sm text-white/60">Difficulty Levels</div>
+                  </div>
+                </div>
+              </Card>
 
-      {/* Quick Start Flashcards */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.6 }}
-        className="text-center"
-      >
-        <div className="bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-lg p-6 border border-purple-400/30">
-          <h3 className="text-xl font-semibold text-white mb-2">Ready to Practice?</h3>
-          <p className="text-white/80 mb-4">Start with flashcards to review key concepts quickly</p>
-          <Button 
-            className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600"
-            onClick={() => setSelectedType('flashcards')}
-          >
-            <Target className="mr-2 h-4 w-4" />
-            Start Flashcard Review
-          </Button>
-        </div>
-      </motion.div>
+              <Card className="glass-card rounded-xl p-6 card-hover">
+                <div className="flex items-center gap-3">
+                  <div className="p-3 rounded-full bg-purple-500/20 border border-purple-500/30">
+                    <Trophy className="h-6 w-6 text-purple-400" />
+                  </div>
+                  <div>
+                    <div className="text-2xl font-bold text-white">XP</div>
+                    <div className="text-sm text-white/60">Earn Rewards</div>
+                  </div>
+                </div>
+              </Card>
+            </div>
+
+            {/* Domain Selection */}
+            <div>
+              <h2 className="text-2xl font-bold text-white mb-4">Select Domain</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {domains.map((domain) => (
+                  <Card
+                    key={domain.id}
+                    className={`glass-card rounded-xl p-6 cursor-pointer card-hover transition-all ${
+                      selectedDomain === domain.slug ? 'ring-2 ring-cyan-400' : ''
+                    }`}
+                    onClick={() => setSelectedDomain(domain.slug)}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-4">
+                        <div
+                          className="text-4xl p-3 rounded-lg glass-strong"
+                          style={{ color: domain.color }}
+                        >
+                          {domain.icon}
+                        </div>
+                        <div>
+                          <h3 className="text-lg font-semibold text-white">{domain.name}</h3>
+                          <p className="text-sm text-white/60">
+                            {domain.questionCount} questions available
+                          </p>
+                        </div>
+                      </div>
+                      {selectedDomain === domain.slug && (
+                        <CheckCircle2 className="h-6 w-6 text-cyan-400" />
+                      )}
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            </div>
+
+            {/* Start Button */}
+            <Button
+              onClick={() => selectedDomain && setIsStarted(true)}
+              disabled={!selectedDomain}
+              className="w-full btn-cyber-primary text-lg py-6"
+            >
+              <Zap className="h-5 w-5 mr-2" />
+              Start Practice Session
+            </Button>
+          </>
+        ) : (
+          <Card className="glass-card rounded-xl p-8 text-center">
+            <Lightbulb className="h-16 w-16 text-yellow-400 mx-auto mb-4" />
+            <h2 className="text-2xl font-bold text-white mb-4">Practice Mode Coming Soon!</h2>
+            <p className="text-white/70 mb-6">
+              We're building an interactive practice session with randomized questions,
+              instant feedback, and detailed explanations.
+            </p>
+            <Button onClick={() => setIsStarted(false)} className="btn-cyber-primary">
+              <RotateCcw className="h-4 w-4 mr-2" />
+              Back to Selection
+            </Button>
+          </Card>
+        )}
+      </div>
     </div>
   );
 }

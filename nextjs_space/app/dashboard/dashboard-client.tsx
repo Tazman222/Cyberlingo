@@ -1,233 +1,280 @@
-
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useSession } from 'next-auth/react';
-import { motion } from 'framer-motion';
-import { Play, Target, Trophy, BookOpen, Brain } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { XPCounter } from '@/components/gamification/xp-counter';
-import { StreakTracker } from '@/components/gamification/streak-tracker';
-import { LevelProgress } from '@/components/gamification/level-progress';
-import { AvatarDisplay } from '@/components/avatar-display';
-import { CYBERLINGO_AVATARS, getRandomAvatar, getRandomMessage } from '@/lib/avatars';
 import Link from 'next/link';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Progress } from '@/components/ui/progress';
+import { 
+  BookOpen, 
+  Lock, 
+  CheckCircle2, 
+  Trophy, 
+  Flame, 
+  TrendingUp,
+  Star,
+  Award,
+  Zap,
+  Target
+} from 'lucide-react';
+import { LevelProgress } from '@/components/gamification/level-progress';
 
-interface UserStats {
-  xp: number;
-  level: number;
-  currentStreak: number;
-  longestStreak: number;
-  questionsAnswered: number;
-  questionsCorrect: number;
-  accuracyRate: number;
-  lessonsCompleted: number;
-  lastLogin?: Date;
+interface DashboardClientProps {
+  user: {
+    name: string;
+    level: number;
+    xp: number;
+    xpToNextLevel: number;
+    streak: number;
+    totalXp: number;
+  };
+  domains: Array<{
+    id: string;
+    name: string;
+    slug: string;
+    description: string;
+    icon: string;
+    color: string;
+    totalLessons: number;
+    completedLessons: number;
+    isLocked: boolean;
+  }>;
+  recentAchievements: Array<{
+    id: string;
+    name: string;
+    description: string;
+    icon: string;
+    rarity: string;
+    unlockedAt: string;
+  }>;
+  stats: {
+    totalLessons: number;
+    completedLessons: number;
+    totalAchievements: number;
+    unlockedAchievements: number;
+  };
 }
 
-export function DashboardClient() {
-  const { data: session, status } = useSession();
-  const [userStats, setUserStats] = useState<UserStats>({
-    xp: 0,
-    level: 1,
-    currentStreak: 0,
-    longestStreak: 0,
-    questionsAnswered: 0,
-    questionsCorrect: 0,
-    accuracyRate: 0,
-    lessonsCompleted: 0
-  });
-  const [featuredAvatar, setFeaturedAvatar] = useState(getRandomAvatar());
-  const [welcomeMessage, setWelcomeMessage] = useState('');
-  const [isLoading, setIsLoading] = useState(true);
+export function DashboardClient({ user, domains, recentAchievements, stats }: DashboardClientProps) {
+  return (
+    <div className="min-h-screen p-4 md:p-8">
+      <div className="max-w-7xl mx-auto space-y-8">
+        {/* Welcome Section */}
+        <div className="space-y-2">
+          <h1 className="text-4xl font-bold text-white">
+            Welcome back, <span className="text-cyber-gradient">{user.name}</span>! 👋
+          </h1>
+          <p className="text-white/70">Continue your cybersecurity journey</p>
+        </div>
 
-  useEffect(() => {
-    // Load user stats (placeholder for now)
-    const loadUserStats = async () => {
-      try {
-        // TODO: Fetch real user stats from API
-        // For now, using placeholder data
-        setUserStats({
-          xp: 1250,
-          level: 5,
-          currentStreak: 7,
-          longestStreak: 14,
-          questionsAnswered: 85,
-          questionsCorrect: 72,
-          accuracyRate: 0.847,
-          lessonsCompleted: 3,
-          lastLogin: new Date()
-        });
+        {/* Stats Overview */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <Card className="glass-card rounded-xl p-6 card-hover">
+            <div className="flex items-center gap-4">
+              <div className="p-3 rounded-full bg-yellow-500/20 border border-yellow-500/30">
+                <Star className="h-6 w-6 text-yellow-400" />
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-white">Level {user.level}</div>
+                <div className="text-sm text-white/60">{user.totalXp.toLocaleString()} Total XP</div>
+              </div>
+            </div>
+          </Card>
 
-        // Set welcome message from featured avatar
-        const message = getRandomMessage(featuredAvatar, 'encouragement');
-        setWelcomeMessage(message);
-      } catch (error) {
-        console.error('Error loading user stats:', error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
+          <Card className="glass-card rounded-xl p-6 card-hover">
+            <div className="flex items-center gap-4">
+              <div className="p-3 rounded-full bg-orange-500/20 border border-orange-500/30">
+                <Flame className="h-6 w-6 text-orange-400 pulse-glow" />
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-white">{user.streak} Days</div>
+                <div className="text-sm text-white/60">Current Streak</div>
+              </div>
+            </div>
+          </Card>
 
-    loadUserStats();
-  }, [featuredAvatar]);
+          <Card className="glass-card rounded-xl p-6 card-hover">
+            <div className="flex items-center gap-4">
+              <div className="p-3 rounded-full bg-green-500/20 border border-green-500/30">
+                <CheckCircle2 className="h-6 w-6 text-green-400" />
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-white">{stats.completedLessons}/{stats.totalLessons}</div>
+                <div className="text-sm text-white/60">Lessons Done</div>
+              </div>
+            </div>
+          </Card>
 
-  if (isLoading || status === 'loading') {
-    return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <div className="text-center">
-          <div className="w-16 h-16 border-4 border-cyan-400 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-white/60">Loading your progress...</p>
+          <Card className="glass-card rounded-xl p-6 card-hover">
+            <div className="flex items-center gap-4">
+              <div className="p-3 rounded-full bg-purple-500/20 border border-purple-500/30">
+                <Award className="h-6 w-6 text-purple-400" />
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-white">{stats.unlockedAchievements}/{stats.totalAchievements}</div>
+                <div className="text-sm text-white/60">Achievements</div>
+              </div>
+            </div>
+          </Card>
+        </div>
+
+        {/* Level Progress */}
+        <Card className="glass-card rounded-xl p-6">
+          <h2 className="text-xl font-semibold text-white mb-4 flex items-center gap-2">
+            <TrendingUp className="h-5 w-5 text-cyan-400" />
+            Your Progress
+          </h2>
+          <LevelProgress
+            currentXP={user.totalXp}
+          />
+        </Card>
+
+        {/* Recent Achievements */}
+        {recentAchievements.length > 0 && (
+          <Card className="glass-card rounded-xl p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-semibold text-white flex items-center gap-2">
+                <Trophy className="h-5 w-5 text-yellow-400" />
+                Recent Achievements
+              </h2>
+              <Link href="/profile">
+                <Button variant="ghost" className="glass-button text-sm">
+                  View All
+                </Button>
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {recentAchievements.slice(0, 3).map((achievement) => (
+                <div key={achievement.id} className="glass rounded-lg p-4 card-hover">
+                  <div className="text-4xl mb-2">{achievement.icon}</div>
+                  <h3 className="font-semibold text-white mb-1">{achievement.name}</h3>
+                  <p className="text-xs text-white/60 mb-2">{achievement.description}</p>
+                  <Badge className={`text-xs ${getRarityColor(achievement.rarity)}`}>
+                    {achievement.rarity}
+                  </Badge>
+                </div>
+              ))}
+            </div>
+          </Card>
+        )}
+
+        {/* Domains */}
+        <div>
+          <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
+            <Target className="h-6 w-6 text-cyan-400" />
+            CISSP Domains
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {domains.map((domain) => {
+              const progressPercentage = domain.totalLessons > 0 
+                ? (domain.completedLessons / domain.totalLessons) * 100 
+                : 0;
+
+              return (
+                <Card key={domain.id} className="glass-card rounded-xl p-6 card-hover">
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="flex items-center gap-3">
+                      <div 
+                        className="text-4xl p-3 rounded-lg glass-strong"
+                        style={{ color: domain.color }}
+                      >
+                        {domain.icon}
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-semibold text-white mb-1">{domain.name}</h3>
+                        <p className="text-sm text-white/60 line-clamp-2">{domain.description}</p>
+                      </div>
+                    </div>
+                    {domain.isLocked && (
+                      <Lock className="h-5 w-5 text-white/40" />
+                    )}
+                  </div>
+
+                  {/* Progress */}
+                  <div className="space-y-2 mb-4">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-white/70">
+                        {domain.completedLessons} of {domain.totalLessons} lessons
+                      </span>
+                      <span className="text-cyan-400 font-semibold">
+                        {progressPercentage.toFixed(0)}%
+                      </span>
+                    </div>
+                    <Progress value={progressPercentage} className="h-2" />
+                  </div>
+
+                  {/* Action Button */}
+                  <Link href={`/learn/${domain.slug}`}>
+                    <Button 
+                      className="w-full btn-cyber-primary"
+                      disabled={domain.isLocked}
+                    >
+                      {domain.isLocked ? (
+                        <>
+                          <Lock className="h-4 w-4 mr-2" />
+                          Locked
+                        </>
+                      ) : domain.completedLessons === 0 ? (
+                        <>
+                          <BookOpen className="h-4 w-4 mr-2" />
+                          Start Learning
+                        </>
+                      ) : domain.completedLessons === domain.totalLessons ? (
+                        <>
+                          <CheckCircle2 className="h-4 w-4 mr-2" />
+                          Review
+                        </>
+                      ) : (
+                        <>
+                          <Zap className="h-4 w-4 mr-2" />
+                          Continue
+                        </>
+                      )}
+                    </Button>
+                  </Link>
+                </Card>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Quick Actions */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <Link href="/learn">
+            <Card className="glass-card rounded-xl p-6 card-hover cursor-pointer group">
+              <BookOpen className="h-8 w-8 text-cyan-400 mb-3 group-hover:scale-110 transition-transform" />
+              <h3 className="text-lg font-semibold text-white mb-2">Continue Learning</h3>
+              <p className="text-sm text-white/60">Pick up where you left off</p>
+            </Card>
+          </Link>
+
+          <Link href="/practice">
+            <Card className="glass-card rounded-xl p-6 card-hover cursor-pointer group">
+              <Target className="h-8 w-8 text-green-400 mb-3 group-hover:scale-110 transition-transform" />
+              <h3 className="text-lg font-semibold text-white mb-2">Practice Mode</h3>
+              <p className="text-sm text-white/60">Test your knowledge</p>
+            </Card>
+          </Link>
+
+          <Link href="/analytics">
+            <Card className="glass-card rounded-xl p-6 card-hover cursor-pointer group">
+              <TrendingUp className="h-8 w-8 text-purple-400 mb-3 group-hover:scale-110 transition-transform" />
+              <h3 className="text-lg font-semibold text-white mb-2">View Analytics</h3>
+              <p className="text-sm text-white/60">Track your progress</p>
+            </Card>
+          </Link>
         </div>
       </div>
-    );
-  }
-
-  return (
-    <div className="space-y-8">
-      {/* Welcome Section */}
-      <motion.section
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-      >
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-white mb-2">
-            Welcome back, {session?.user?.email?.split('@')[0] || 'Cyber Warrior'}!
-          </h1>
-          <p className="text-white/60 text-lg">
-            Ready to strengthen your cybersecurity knowledge today?
-          </p>
-        </div>
-
-        {/* Featured Avatar */}
-        <div className="flex justify-center mb-6">
-          <AvatarDisplay
-            avatar={featuredAvatar}
-            message={welcomeMessage}
-            isActive={true}
-            showSpeechBubble={true}
-            className="scale-125"
-          />
-        </div>
-      </motion.section>
-
-      {/* Stats Overview */}
-      <motion.section
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.2 }}
-      >
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-slate-800/50 rounded-lg p-6 border border-white/10">
-            <XPCounter currentXP={userStats.xp} showAnimation={true} />
-          </div>
-          
-          <StreakTracker
-            currentStreak={userStats.currentStreak}
-            longestStreak={userStats.longestStreak}
-            lastLoginDate={userStats.lastLogin}
-          />
-          
-          <LevelProgress currentXP={userStats.xp} />
-        </div>
-      </motion.section>
-
-      {/* Quick Actions */}
-      <motion.section
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.4 }}
-      >
-        <h2 className="text-2xl font-bold text-white mb-4">Quick Actions</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          <Link href="/learn">
-            <Button
-              className="w-full h-24 bg-gradient-to-br from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 flex flex-col items-center justify-center space-y-2 text-white"
-            >
-              <BookOpen className="h-6 w-6" />
-              <span>Continue Learning</span>
-            </Button>
-          </Link>
-          
-          <Link href="/practice">
-            <Button
-              className="w-full h-24 bg-gradient-to-br from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 flex flex-col items-center justify-center space-y-2 text-white"
-            >
-              <Brain className="h-6 w-6" />
-              <span>Practice Quiz</span>
-            </Button>
-          </Link>
-          
-          <Link href="/practice?mode=flashcards">
-            <Button
-              className="w-full h-24 bg-gradient-to-br from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 flex flex-col items-center justify-center space-y-2 text-white"
-            >
-              <Target className="h-6 w-6" />
-              <span>Flashcards</span>
-            </Button>
-          </Link>
-          
-          <Link href="/profile">
-            <Button
-              className="w-full h-24 bg-gradient-to-br from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 flex flex-col items-center justify-center space-y-2 text-white"
-            >
-              <Trophy className="h-6 w-6" />
-              <span>Achievements</span>
-            </Button>
-          </Link>
-        </div>
-      </motion.section>
-
-      {/* Progress Summary */}
-      <motion.section
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.6 }}
-      >
-        <h2 className="text-2xl font-bold text-white mb-4">Your Progress</h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="bg-slate-800/50 rounded-lg p-4 border border-white/10 text-center">
-            <div className="text-2xl font-bold text-cyan-400 mb-1">{userStats.lessonsCompleted}</div>
-            <div className="text-sm text-white/60">Lessons Completed</div>
-          </div>
-          <div className="bg-slate-800/50 rounded-lg p-4 border border-white/10 text-center">
-            <div className="text-2xl font-bold text-green-400 mb-1">{userStats.questionsAnswered}</div>
-            <div className="text-sm text-white/60">Questions Answered</div>
-          </div>
-          <div className="bg-slate-800/50 rounded-lg p-4 border border-white/10 text-center">
-            <div className="text-2xl font-bold text-yellow-400 mb-1">{Math.round(userStats.accuracyRate * 100)}%</div>
-            <div className="text-sm text-white/60">Accuracy Rate</div>
-          </div>
-          <div className="bg-slate-800/50 rounded-lg p-4 border border-white/10 text-center">
-            <div className="text-2xl font-bold text-purple-400 mb-1">{userStats.currentStreak}</div>
-            <div className="text-sm text-white/60">Current Streak</div>
-          </div>
-        </div>
-      </motion.section>
-
-      {/* Daily Goal */}
-      <motion.section
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.8 }}
-        className="text-center"
-      >
-        <div className="bg-gradient-to-r from-cyan-500/20 to-blue-500/20 rounded-lg p-6 border border-cyan-400/30">
-          <h3 className="text-xl font-semibold text-white mb-2">Today's Goal</h3>
-          <p className="text-white/80 mb-4">Complete 1 lesson and answer 10 questions correctly</p>
-          <div className="flex justify-center space-x-4 text-sm">
-            <div className="flex items-center space-x-1">
-              <BookOpen className="h-4 w-4 text-cyan-400" />
-              <span className="text-white/60">0/1 Lessons</span>
-            </div>
-            <div className="flex items-center space-x-1">
-              <Target className="h-4 w-4 text-cyan-400" />
-              <span className="text-white/60">0/10 Questions</span>
-            </div>
-          </div>
-        </div>
-      </motion.section>
     </div>
   );
+}
+
+function getRarityColor(rarity: string): string {
+  switch (rarity) {
+    case 'common': return 'bg-gray-500/20 text-gray-400 border-gray-500/30';
+    case 'rare': return 'bg-blue-500/20 text-blue-400 border-blue-500/30';
+    case 'epic': return 'bg-purple-500/20 text-purple-400 border-purple-500/30';
+    case 'legendary': return 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30';
+    default: return 'bg-gray-500/20 text-gray-400 border-gray-500/30';
+  }
 }

@@ -15,17 +15,10 @@ export async function GET(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    // Find domain by slug (convert slug to name)
-    const domainName = params.domainSlug
-      .split('-')
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(' ');
-
-    const domain = await prisma.domain.findFirst({
+    // Try to find domain by ID first, then by matching name pattern
+    let domain = await prisma.domain.findUnique({
       where: {
-        name: {
-          contains: domainName.split(' ')[0], // Match first word for flexibility
-        },
+        id: params.domainSlug,
       },
       include: {
         lessons: {
@@ -46,6 +39,41 @@ export async function GET(
         },
       },
     });
+
+    // If not found by ID, try to find by slug-style name
+    if (!domain) {
+      const slugName = params.domainSlug
+        .split('-')
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(' ');
+
+      domain = await prisma.domain.findFirst({
+        where: {
+          name: {
+            contains: slugName.split(' ')[0],
+            mode: 'insensitive',
+          },
+        },
+        include: {
+          lessons: {
+            where: {
+              isActive: true,
+            },
+            orderBy: {
+              order: 'asc',
+            },
+            select: {
+              id: true,
+              title: true,
+              description: true,
+              order: true,
+              estimatedMinutes: true,
+              difficulty: true,
+            },
+          },
+        },
+      });
+    }
 
     if (!domain) {
       return NextResponse.json({ error: 'Domain not found' }, { status: 404 });
