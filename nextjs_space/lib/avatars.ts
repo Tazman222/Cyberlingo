@@ -259,7 +259,7 @@ export const CISSP_DOMAINS = [
     order: 2,
     icon: 'database',
     color: '#00B4D8',
-    isActive: false // Coming soon
+    isActive: true
   },
   {
     id: 'security-architecture',
