@@ -26,19 +26,7 @@ interface UserStats {
 }
 
 export function DashboardClient() {
-  const { data: session } = useSession() || {};
-
-  // Don't render anything during SSR
-  if (typeof window === 'undefined') {
-    return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <div className="text-center">
-          <div className="w-16 h-16 border-4 border-cyan-400 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-white/60">Loading your progress...</p>
-        </div>
-      </div>
-    );
-  }
+  const { data: session, status } = useSession();
   const [userStats, setUserStats] = useState<UserStats>({
     xp: 0,
     level: 1,
@@ -84,7 +72,7 @@ export function DashboardClient() {
     loadUserStats();
   }, [featuredAvatar]);
 
-  if (isLoading) {
+  if (isLoading || status === 'loading') {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="text-center">

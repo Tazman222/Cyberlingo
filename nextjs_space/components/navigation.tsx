@@ -25,10 +25,10 @@ const navItems = [
 
 export function Navigation() {
   const pathname = usePathname();
-  const { data: session } = useSession() || {};
+  const { data: session, status } = useSession();
 
-  // Don't render anything during SSR
-  if (typeof window === 'undefined') {
+  // Show nothing while loading or if not authenticated
+  if (status === 'loading') {
     return null;
   }
 

@@ -10,10 +10,10 @@ import { LevelProgress } from '@/components/gamification/level-progress';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 export function ProfileClient() {
-  const { data: session } = useSession() || {};
+  const { data: session, status } = useSession();
 
-  // Don't render anything during SSR
-  if (typeof window === 'undefined') {
+  // Show loading state while session is loading
+  if (status === 'loading') {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="text-center">
