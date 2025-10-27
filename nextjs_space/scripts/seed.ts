@@ -9,15 +9,15 @@ async function main() {
 
   try {
     // Create test user with admin privileges
-    const testUserPassword = await hash('johndoe123', 12);
+    const testUserPassword = await hash('password123', 12);
     const testUser = await prisma.user.upsert({
-      where: { email: 'john@doe.com' },
+      where: { email: 'test@cyberlingo.com' },
       update: {},
       create: {
-        email: 'john@doe.com',
+        email: 'test@cyberlingo.com',
         passwordHash: testUserPassword,
-        username: 'johndoe',
-        displayName: 'John Doe',
+        username: 'testuser',
+        displayName: 'Test User',
         xp: 500,
         level: 3,
         currentStreak: 5,

@@ -114,7 +114,7 @@ export function LearnClient() {
 
             {/* Hover Effect */}
             {domain.isActive && (
-              <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/10 to-blue-500/10 opacity-0 hover:opacity-100 transition-opacity duration-300" />
+              <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/10 to-blue-500/10 opacity-0 hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
             )}
           </motion.div>
         ))}
