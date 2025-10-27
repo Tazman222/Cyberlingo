@@ -38,7 +38,7 @@ async function main() {
 
     console.log('✅ Test user created:', testUser.email);
 
-    // Seed CISSP Domains
+    // Seed CISSP Domains - All Active for Phase 2
     const domains = [
       {
         name: 'Security and Risk Management',
@@ -54,7 +54,7 @@ async function main() {
         order: 2,
         icon: 'database',
         color: '#00B4D8',
-        isActive: false
+        isActive: true
       },
       {
         name: 'Security Architecture and Engineering',
@@ -62,7 +62,7 @@ async function main() {
         order: 3,
         icon: 'building',
         color: '#0077B6',
-        isActive: false
+        isActive: true
       },
       {
         name: 'Communication and Network Security',
@@ -70,7 +70,7 @@ async function main() {
         order: 4,
         icon: 'network',
         color: '#023E8A',
-        isActive: false
+        isActive: true
       },
       {
         name: 'Identity and Access Management',
@@ -78,7 +78,7 @@ async function main() {
         order: 5,
         icon: 'user-check',
         color: '#03045E',
-        isActive: false
+        isActive: true
       },
       {
         name: 'Security Assessment and Testing',
@@ -86,7 +86,7 @@ async function main() {
         order: 6,
         icon: 'search',
         color: '#370617',
-        isActive: false
+        isActive: true
       },
       {
         name: 'Security Operations',
@@ -94,7 +94,7 @@ async function main() {
         order: 7,
         icon: 'activity',
         color: '#6A040F',
-        isActive: false
+        isActive: true
       },
       {
         name: 'Software Development Security',
@@ -102,7 +102,7 @@ async function main() {
         order: 8,
         icon: 'code',
         color: '#9D0208',
-        isActive: false
+        isActive: true
       }
     ];
 
@@ -2712,6 +2712,109 @@ Balance between:
       });
     }
     console.log(`✅ ${achievementsData.length} achievements seeded`);
+
+    // Seed Phase 2 Features - Challenges & Tournaments
+    const now = new Date();
+    const challengesData = [
+      {
+        name: 'Weekly XP Challenge',
+        description: 'Earn 1000 XP this week to win bonus rewards!',
+        type: 'weekly',
+        startDate: new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay()),
+        endDate: new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay() + 7),
+        requirements: { type: 'xp_earned', target: 1000 },
+        xpReward: 200,
+        badgeReward: 'weekly_champion',
+        isActive: true
+      },
+      {
+        name: 'Daily Streak Master',
+        description: 'Complete a 7-day study streak',
+        type: 'daily',
+        startDate: now,
+        endDate: new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000),
+        requirements: { type: 'streak', target: 7 },
+        xpReward: 500,
+        badgeReward: 'streak_master',
+        isActive: true
+      },
+      {
+        name: 'CISSP Tournament',
+        description: 'Compete for the top spot in this months CISSP challenge!',
+        type: 'tournament',
+        startDate: new Date(now.getFullYear(), now.getMonth(), 1),
+        endDate: new Date(now.getFullYear(), now.getMonth() + 1, 0),
+        requirements: { type: 'questions_correct', target: 100 },
+        xpReward: 1000,
+        badgeReward: 'tournament_winner',
+        isActive: true
+      }
+    ];
+
+    for (const challengeData of challengesData) {
+      const existing = await prisma.challenge.findFirst({
+        where: { name: challengeData.name }
+      });
+      if (!existing) {
+        await prisma.challenge.create({
+          data: challengeData
+        });
+      }
+    }
+    console.log(`✅ ${challengesData.length} challenges seeded`);
+
+    // Seed Leaderboards
+    const leaderboardsData = [
+      {
+        name: 'All-Time Leaderboard',
+        type: 'all_time',
+        startDate: new Date('2024-01-01'),
+        endDate: null,
+        isActive: true
+      },
+      {
+        name: 'Weekly Leaderboard',
+        type: 'weekly',
+        startDate: new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay()),
+        endDate: new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay() + 7),
+        isActive: true
+      },
+      {
+        name: 'Monthly Leaderboard',
+        type: 'monthly',
+        startDate: new Date(now.getFullYear(), now.getMonth(), 1),
+        endDate: new Date(now.getFullYear(), now.getMonth() + 1, 0),
+        isActive: true
+      }
+    ];
+
+    for (const leaderboardData of leaderboardsData) {
+      const existing = await prisma.leaderboard.findFirst({
+        where: { name: leaderboardData.name }
+      });
+      if (!existing) {
+        await prisma.leaderboard.create({
+          data: leaderboardData
+        });
+      }
+    }
+    console.log(`✅ ${leaderboardsData.length} leaderboards seeded`);
+
+    // Create user preferences for test user
+    await prisma.userPreference.upsert({
+      where: { userId: testUser.id },
+      update: {},
+      create: {
+        userId: testUser.id,
+        theme: 'light',
+        studyReminders: true,
+        emailNotifications: true,
+        soundEffects: true,
+        ttsEnabled: false,
+        studyGoal: 30
+      }
+    });
+    console.log('✅ User preferences created');
 
     console.log('🎉 Database seeded successfully!');
   } catch (error) {

@@ -1,10 +1,11 @@
 
 'use client';
 
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { Home, BookOpen, Dumbbell, User, Trophy, BarChart3 } from 'lucide-react';
+import { Home, BookOpen, Dumbbell, User, Trophy, BarChart3, Users, MessageSquare, Target, Moon, Sun } from 'lucide-react';
 import { signOut, useSession } from 'next-auth/react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -19,12 +20,30 @@ import {
 export function Navigation() {
   const pathname = usePathname();
   const { data: session } = useSession() || {};
+  const [theme, setTheme] = useState('light');
+
+  useEffect(() => {
+    const storedTheme = localStorage.getItem('theme') || 'light';
+    setTheme(storedTheme);
+    document.documentElement.classList.toggle('dark', storedTheme === 'dark');
+  }, []);
+
+  const toggleTheme = () => {
+    const newTheme = theme === 'light' ? 'dark' : 'light';
+    setTheme(newTheme);
+    localStorage.setItem('theme', newTheme);
+    document.documentElement.classList.toggle('dark', newTheme === 'dark');
+  };
 
   const navItems = [
     { href: '/dashboard', label: 'Dashboard', icon: Home },
     { href: '/learn', label: 'Learn', icon: BookOpen },
     { href: '/practice', label: 'Practice', icon: Dumbbell },
-    { href: '/profile', label: 'Profile', icon: User },
+    { href: '/mock-exam', label: 'Mock Exam', icon: Target },
+    { href: '/community', label: 'Community', icon: Users },
+    { href: '/forums', label: 'Forums', icon: MessageSquare },
+    { href: '/study-groups', label: 'Groups', icon: Users },
+    { href: '/analytics', label: 'Analytics', icon: BarChart3 },
   ];
 
   const isActive = (href: string) => pathname === href;
@@ -70,6 +89,20 @@ export function Navigation() {
               );
             })}
           </div>
+
+          {/* Theme Toggle */}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggleTheme}
+            className="glass-button rounded-full mr-2"
+          >
+            {theme === 'light' ? (
+              <Moon className="h-5 w-5" />
+            ) : (
+              <Sun className="h-5 w-5" />
+            )}
+          </Button>
 
           {/* User Menu */}
           <DropdownMenu>
