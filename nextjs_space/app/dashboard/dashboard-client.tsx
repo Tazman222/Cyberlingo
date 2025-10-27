@@ -15,9 +15,11 @@ import {
   Star,
   Award,
   Zap,
-  Target
+  Target,
+  Info
 } from 'lucide-react';
 import { LevelProgress } from '@/components/gamification/level-progress';
+import { HelpTooltip } from '@/components/help-tooltip';
 
 interface DashboardClientProps {
   user: {
@@ -66,6 +68,26 @@ export function DashboardClient({ user, domains, recentAchievements, stats }: Da
           </h1>
           <p className="text-white/70">Continue your cybersecurity journey</p>
         </div>
+
+        {/* Quick Start Guide */}
+        <Card className="glass-card border-cyan-400/20 bg-gradient-to-r from-cyan-500/5 to-purple-500/5 p-4">
+          <div className="flex items-start gap-3">
+            <Info className="h-5 w-5 text-cyan-400 flex-shrink-0 mt-0.5" />
+            <div>
+              <h3 className="text-white font-semibold mb-2 flex items-center gap-2">
+                Quick Start Guide
+                <HelpTooltip content="Follow these steps to make the most of your CISSP study journey. Consistent practice is key to certification success!" />
+              </h3>
+              <ul className="text-white/70 text-sm space-y-1">
+                <li>• <strong className="text-white">Learn:</strong> Start with lessons in any CISSP domain</li>
+                <li>• <strong className="text-white">Practice:</strong> Test your knowledge with exercises and quizzes</li>
+                <li>• <strong className="text-white">Mock Exam:</strong> Take full-length practice exams when ready</li>
+                <li>• <strong className="text-white">Track Progress:</strong> Monitor your stats in the Analytics page</li>
+                <li>• <strong className="text-white">Stay Consistent:</strong> Maintain your streak for bonus XP!</li>
+              </ul>
+            </div>
+          </div>
+        </Card>
 
         {/* Stats Overview */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">

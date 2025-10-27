@@ -29,9 +29,9 @@ export const CYBERLINGO_AVATARS: Avatar[] = [
     name: 'cyra-shield',
     displayName: 'Cyra Shield',
     role: 'Blue Team Mentor',
-    specialization: 'Security Operations & Asset Security',
-    description: 'A warm and encouraging mentor who specializes in defensive cybersecurity strategies and asset protection.',
-    imageUrl: 'https://cdn.abacus.ai/images/947e7a0d-cf41-4b09-845d-2833a0dceeb9.jpg',
+    specialization: 'Security and Risk Management',
+    description: 'A warm and encouraging mentor who specializes in defensive cybersecurity strategies and risk management.',
+    imageUrl: '/avatar-cyra-shield.png',
     voiceSettings: {
       pitch: 1.2,
       rate: 0.9,
@@ -60,7 +60,7 @@ export const CYBERLINGO_AVATARS: Avatar[] = [
         "Let's fortify your understanding step by step."
       ]
     },
-    domains: ['security-operations', 'asset-security'],
+    domains: ['security-risk-management'],
     isActive: true
   },
   {
@@ -68,9 +68,9 @@ export const CYBERLINGO_AVATARS: Avatar[] = [
     name: 'hex-raptor',
     displayName: 'Hex Raptor',
     role: 'Red Team Tactician',
-    specialization: 'Security Architecture & Engineering',
+    specialization: 'Security Assessment and Testing',
     description: 'A confident and sharp strategist who thinks like an attacker to teach better defense.',
-    imageUrl: 'https://cdn.abacus.ai/images/5e6fbbec-b63f-4cf7-8e36-5ee89ce0c718.jpg',
+    imageUrl: '/avatar-hex-raptor.png',
     voiceSettings: {
       pitch: 0.8,
       rate: 1.1,
@@ -99,7 +99,7 @@ export const CYBERLINGO_AVATARS: Avatar[] = [
         "Hackers don't follow rules - think outside the box!"
       ]
     },
-    domains: ['security-architecture', 'security-engineering'],
+    domains: ['security-assessment-testing'],
     isActive: true
   },
   {
@@ -107,9 +107,9 @@ export const CYBERLINGO_AVATARS: Avatar[] = [
     name: 'byte-sage',
     displayName: 'Byte Sage',
     role: 'Risk & Governance Guru',
-    specialization: 'Security & Risk Management',
-    description: 'A thoughtful and wise advisor who understands the strategic aspects of cybersecurity governance.',
-    imageUrl: 'https://cdn.abacus.ai/images/77215a23-eb95-4e67-9af4-66ae4a833126.jpg',
+    specialization: 'Asset Security',
+    description: 'A thoughtful and wise advisor who understands the strategic aspects of asset security and data governance.',
+    imageUrl: '/avatar-byte-sage.png',
     voiceSettings: {
       pitch: 0.9,
       rate: 0.8,
@@ -138,7 +138,7 @@ export const CYBERLINGO_AVATARS: Avatar[] = [
         "Wise security leaders think long-term."
       ]
     },
-    domains: ['security-risk-management'],
+    domains: ['asset-security'],
     isActive: true
   },
   {
@@ -148,7 +148,7 @@ export const CYBERLINGO_AVATARS: Avatar[] = [
     role: 'Network Security Expert',
     specialization: 'Communication & Network Security',
     description: 'An analytical and precise expert who understands the intricate world of network communications.',
-    imageUrl: 'https://cdn.abacus.ai/images/9aa4eecc-c55f-4f02-856c-50d041b7f8b2.jpg',
+    imageUrl: '/avatar-packet-phantom.png',
     voiceSettings: {
       pitch: 1.0,
       rate: 1.0,
@@ -187,7 +187,7 @@ export const CYBERLINGO_AVATARS: Avatar[] = [
     role: 'Cryptography & IAM Specialist',
     specialization: 'Identity & Access Management, Cryptography',
     description: 'A mysterious and intelligent expert who unlocks the secrets of cryptography and identity systems.',
-    imageUrl: 'https://cdn.abacus.ai/images/050eee98-69bb-4d9e-8261-f86a5b61fa1c.jpg',
+    imageUrl: '/avatar-cipher-nova.png',
     voiceSettings: {
       pitch: 1.3,
       rate: 0.95,

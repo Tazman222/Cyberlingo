@@ -5,6 +5,10 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SessionProvider } from "@/components/session-provider";
 import { Toaster } from "@/components/ui/toaster";
+import { Toaster as Sonner } from "sonner";
+import { Navigation } from "@/components/navigation";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -23,11 +27,13 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const session = await getServerSession(authOptions);
+
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={inter.className} suppressHydrationWarning>
@@ -39,9 +45,11 @@ export default function RootLayout({
             disableTransitionOnChange
           >
             <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-emerald-900">
+              {session && <Navigation />}
               {children}
             </div>
             <Toaster />
+            <Sonner position="top-center" richColors />
           </ThemeProvider>
         </SessionProvider>
       </body>

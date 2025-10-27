@@ -1,7 +1,6 @@
 
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
-import { ClientNavigation } from "@/components/client-navigation";
 import { ProfileClient } from "./profile-client";
 
 export default async function ProfilePage() {
@@ -13,7 +12,6 @@ export default async function ProfilePage() {
 
   return (
     <div className="min-h-screen">
-      <ClientNavigation />
       <main className="container mx-auto px-4 py-8">
         <ProfileClient />
       </main>

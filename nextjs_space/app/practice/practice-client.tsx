@@ -5,6 +5,7 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
+import { HelpTooltip } from '@/components/help-tooltip';
 import {
   BookOpen,
   Target,
@@ -14,7 +15,8 @@ import {
   Trophy,
   Zap,
   RotateCcw,
-  Lightbulb
+  Lightbulb,
+  Info
 } from 'lucide-react';
 
 interface PracticeClientProps {
@@ -46,6 +48,25 @@ export function PracticeClient({ domains }: PracticeClientProps) {
 
         {!isStarted ? (
           <>
+            {/* Practice Tips */}
+            <Card className="glass-card border-cyan-400/20 bg-gradient-to-r from-cyan-500/5 to-purple-500/5 p-4">
+              <div className="flex items-start gap-3">
+                <Info className="h-5 w-5 text-cyan-400 flex-shrink-0 mt-0.5" />
+                <div>
+                  <h3 className="text-white font-semibold mb-2 flex items-center gap-2">
+                    Practice Mode Guide
+                    <HelpTooltip content="Practice questions help reinforce what you've learned in lessons. Answer questions to earn XP and track your progress!" />
+                  </h3>
+                  <ul className="text-white/70 text-sm space-y-1">
+                    <li>• Select a domain to practice specific topics</li>
+                    <li>• Questions include multiple choice, scenario-based, and technical problems</li>
+                    <li>• Earn XP for correct answers and learn from detailed explanations</li>
+                    <li>• Review incorrect answers to strengthen weak areas</li>
+                  </ul>
+                </div>
+              </div>
+            </Card>
+
             {/* Stats Overview */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <Card className="glass-card rounded-xl p-6 card-hover">

@@ -3,13 +3,16 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Check, Clock, Award } from 'lucide-react';
+import { Check, Clock, Award, Sparkles, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import Link from 'next/link';
 import ReactMarkdown from 'react-markdown';
 import { toast } from 'sonner';
+import { BackButton } from '@/components/back-button';
+import { AvatarDisplay } from '@/components/avatar-display';
+import { HelpTooltip } from '@/components/help-tooltip';
+import { getAvatarsByDomain } from '@/lib/avatars';
 
 interface LessonViewerProps {
   domainSlug: string;
@@ -83,7 +86,10 @@ export function LessonViewer({ domainSlug, lessonId }: LessonViewerProps) {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="text-white text-xl">Loading lesson...</div>
+        <div className="flex flex-col items-center gap-4">
+          <div className="animate-spin rounded-full h-12 w-12 border-4 border-cyan-400 border-t-transparent" />
+          <div className="text-white text-xl">Loading lesson...</div>
+        </div>
       </div>
     );
   }
@@ -91,23 +97,30 @@ export function LessonViewer({ domainSlug, lessonId }: LessonViewerProps) {
   if (!lesson) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="text-white text-xl">Lesson not found</div>
+        <div className="text-center">
+          <BookOpen className="h-16 w-16 text-white/50 mx-auto mb-4" />
+          <div className="text-white text-xl">Lesson not found</div>
+          <BackButton href={`/learn/${domainSlug}`} className="mt-4" />
+        </div>
       </div>
     );
   }
+
+  // Get the avatar for this domain
+  const domainAvatars = getAvatarsByDomain(domainSlug);
+  const avatar = domainAvatars[0]; // Get the primary avatar for this domain
 
   return (
     <div className="min-h-screen py-8">
       <div className="container mx-auto px-4 max-w-4xl">
         {/* Back Button */}
-        <Link href={`/learn/${domainSlug}`}>
-          <Button variant="ghost" className="mb-6 text-white/80 hover:text-white hover:bg-white/10">
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to Lessons
-          </Button>
-        </Link>
+        <BackButton 
+          href={`/learn/${domainSlug}`} 
+          label="Back to Lessons" 
+          className="mb-6" 
+        />
 
-        {/* Lesson Header */}
+        {/* Lesson Header with Avatar */}
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-4">
             <Badge variant="outline" className="border-cyan-400/30 text-cyan-400">
@@ -120,17 +133,43 @@ export function LessonViewer({ domainSlug, lessonId }: LessonViewerProps) {
               <Clock className="h-4 w-4 mr-1" />
               {lesson.lesson.estimatedMinutes} min
             </div>
+            {lesson.progress?.completed && (
+              <Badge variant="outline" className="border-green-400/30 text-green-400">
+                <Check className="h-3 w-3 mr-1" />
+                Completed
+              </Badge>
+            )}
           </div>
 
           <h1 className="text-4xl font-bold text-white mb-4">{lesson.lesson.title}</h1>
-          <p className="text-white/70 text-lg">{lesson.lesson.description}</p>
+          <p className="text-white/70 text-lg mb-6">{lesson.lesson.description}</p>
 
-          {lesson.progress?.completed && (
-            <div className="mt-4 flex items-center text-green-400">
-              <Check className="h-5 w-5 mr-2" />
-              <span className="font-medium">Completed</span>
-            </div>
+          {/* Avatar Guide */}
+          {avatar && (
+            <AvatarDisplay 
+              avatar={avatar} 
+              message={`Welcome to this ${lesson.lesson.difficulty} lesson! I'll guide you through ${lesson.lesson.title.toLowerCase()}. Take your time and learn at your own pace.`}
+            />
           )}
+
+          {/* Instruction Card */}
+          <Card className="glass-card border-cyan-400/20 bg-gradient-to-r from-cyan-500/5 to-purple-500/5 p-4 mb-6">
+            <div className="flex items-start gap-3">
+              <Sparkles className="h-5 w-5 text-cyan-400 flex-shrink-0 mt-0.5" />
+              <div>
+                <h3 className="text-white font-semibold mb-1 flex items-center gap-2">
+                  Learning Tips
+                  <HelpTooltip content="Following these tips will help you retain information better and master CISSP concepts more effectively." />
+                </h3>
+                <ul className="text-white/70 text-sm space-y-1">
+                  <li>• Read through the entire lesson before clicking complete</li>
+                  <li>• Take notes on key concepts you want to remember</li>
+                  <li>• Complete the related exercises after finishing the lesson</li>
+                  <li>• Review completed lessons regularly for better retention</li>
+                </ul>
+              </div>
+            </div>
+          </Card>
         </div>
 
         {/* Lesson Content */}
@@ -163,7 +202,10 @@ export function LessonViewer({ domainSlug, lessonId }: LessonViewerProps) {
 
         {/* Complete Lesson Button */}
         {!lesson.progress?.completed && (
-          <div className="flex justify-center">
+          <div className="flex flex-col items-center gap-4">
+            <p className="text-white/60 text-sm">
+              Ready to move forward? Click below to mark this lesson as complete and earn XP!
+            </p>
             <Button
               size="lg"
               onClick={handleCompleteLesson}
@@ -180,6 +222,20 @@ export function LessonViewer({ domainSlug, lessonId }: LessonViewerProps) {
               )}
             </Button>
           </div>
+        )}
+
+        {lesson.progress?.completed && avatar && (
+          <Card className="glass-card border-green-400/20 bg-gradient-to-r from-green-500/5 to-emerald-500/5 p-6">
+            <div className="flex items-center gap-3">
+              <Check className="h-6 w-6 text-green-400" />
+              <div>
+                <h3 className="text-white font-semibold">Lesson Completed!</h3>
+                <p className="text-white/70 text-sm">
+                  "{avatar.personality.encouragements[Math.floor(Math.random() * avatar.personality.encouragements.length)]}"
+                </p>
+              </div>
+            </div>
+          </Card>
         )}
       </div>
     </div>

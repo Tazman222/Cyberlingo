@@ -2,10 +2,12 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Shield, Lock, BookOpen, ChevronRight, Star } from 'lucide-react';
+import { Shield, Lock, BookOpen, ChevronRight, Star, Lightbulb } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
+import { Card } from '@/components/ui/card';
 import { CISSP_DOMAINS } from '@/lib/avatars';
+import { HelpTooltip } from '@/components/help-tooltip';
 import Link from 'next/link';
 
 export function LearnClient() {
@@ -22,6 +24,29 @@ export function LearnClient() {
         <p className="text-white/70 text-lg max-w-2xl mx-auto">
           Master all eight CISSP domains through interactive lessons and expert guidance from our AI mentors.
         </p>
+      </motion.div>
+
+      {/* Learning Tips */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, delay: 0.1 }}
+      >
+        <Card className="glass-card border-cyan-400/20 bg-gradient-to-r from-cyan-500/5 to-purple-500/5 p-4">
+          <div className="flex items-start gap-3">
+            <Lightbulb className="h-5 w-5 text-cyan-400 flex-shrink-0 mt-0.5" />
+            <div>
+              <h3 className="text-white font-semibold mb-2 flex items-center gap-2">
+                Learning Path Tips
+                <HelpTooltip content="Each domain has a specialized AI mentor who will guide you through the content with personalized encouragement and feedback." />
+              </h3>
+              <p className="text-white/70 text-sm">
+                Click on any active domain below to start learning. Each domain features a dedicated AI mentor who specializes in that area. 
+                Complete lessons in order for the best learning experience, and take your time - mastery is more important than speed!
+              </p>
+            </div>
+          </div>
+        </Card>
       </motion.div>
 
       {/* Domains Grid */}

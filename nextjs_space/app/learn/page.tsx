@@ -1,7 +1,6 @@
 
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
-import { ClientNavigation } from "@/components/client-navigation";
 import { LearnClient } from "./learn-client";
 
 export default async function LearnPage() {
@@ -13,7 +12,6 @@ export default async function LearnPage() {
 
   return (
     <div className="min-h-screen">
-      <ClientNavigation />
       <main className="container mx-auto px-4 py-8">
         <LearnClient />
       </main>
