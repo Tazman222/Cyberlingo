@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { HelpTooltip } from '@/components/help-tooltip';
+import { CyberMascot } from '@/components/cyber-mascot';
 import {
   BookOpen,
   Target,
@@ -48,6 +49,12 @@ export function PracticeClient({ domains }: PracticeClientProps) {
 
         {!isStarted ? (
           <>
+            {/* Cyber Mascot Welcome */}
+            <CyberMascot 
+              message="Practice makes perfect! Let's test your knowledge and earn some XP. You've got this! 💪"
+              variant="default"
+            />
+
             {/* Practice Tips */}
             <Card className="glass-card border-cyan-400/20 bg-gradient-to-r from-cyan-500/5 to-purple-500/5 p-4">
               <div className="flex items-start gap-3">

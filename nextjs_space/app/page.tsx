@@ -23,13 +23,13 @@ export default async function HomePage() {
         <div className="w-full max-w-6xl grid md:grid-cols-2 gap-8 items-center">
           {/* Left Side - Branding & Features */}
           <div className="text-center md:text-left space-y-8">
-            {/* Logo and Header */}
+            {/* Logo and Header - Featuring Cyber Mascot */}
             <div className="space-y-4">
               <div className="flex justify-center md:justify-start mb-6">
-                <div className="relative h-20 w-20 float">
+                <div className="relative h-24 w-24 float animate-bounce-slow">
                   <Image
-                    src="/logo.png"
-                    alt="Cyberlingo"
+                    src="/avatar-cyber.png"
+                    alt="Cyber - Your Cybersecurity Learning Companion"
                     fill
                     className="object-contain drop-shadow-2xl"
                   />
@@ -43,7 +43,7 @@ export default async function HomePage() {
                 <span className="text-cyan-400 font-semibold"> gamified learning</span>
               </p>
               <p className="text-white/60">
-                Train with AI mentors, practice with real scenarios, and level up your cybersecurity expertise.
+                Join <span className="text-cyan-400 font-semibold">Cyber</span> and our team of AI mentors. Practice with real scenarios and level up your cybersecurity expertise.
               </p>
             </div>
 

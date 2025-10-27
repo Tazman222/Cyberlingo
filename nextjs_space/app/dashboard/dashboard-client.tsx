@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { LevelProgress } from '@/components/gamification/level-progress';
 import { HelpTooltip } from '@/components/help-tooltip';
+import { CyberMascot } from '@/components/cyber-mascot';
 
 interface DashboardClientProps {
   user: {
@@ -61,12 +62,21 @@ export function DashboardClient({ user, domains, recentAchievements, stats }: Da
   return (
     <div className="min-h-screen p-4 md:p-8">
       <div className="max-w-7xl mx-auto space-y-8">
-        {/* Welcome Section */}
-        <div className="space-y-2">
-          <h1 className="text-4xl font-bold text-white">
-            Welcome back, <span className="text-cyber-gradient">{user.name}</span>! 👋
-          </h1>
-          <p className="text-white/70">Continue your cybersecurity journey</p>
+        {/* Welcome Section with Cyber Mascot */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Welcome Message */}
+          <div className="lg:col-span-2 space-y-2">
+            <h1 className="text-4xl font-bold text-white">
+              Welcome back, <span className="text-cyber-gradient">{user.name}</span>! 👋
+            </h1>
+            <p className="text-white/70">Continue your cybersecurity journey</p>
+          </div>
+
+          {/* Cyber Mascot */}
+          <CyberMascot 
+            showRandomMessage={true}
+            variant="default"
+          />
         </div>
 
         {/* Quick Start Guide */}

@@ -8,6 +8,7 @@ import { Progress } from '@/components/ui/progress';
 import { Card } from '@/components/ui/card';
 import { CISSP_DOMAINS } from '@/lib/avatars';
 import { HelpTooltip } from '@/components/help-tooltip';
+import { CyberMascot } from '@/components/cyber-mascot';
 import Link from 'next/link';
 
 export function LearnClient() {
@@ -24,6 +25,18 @@ export function LearnClient() {
         <p className="text-white/70 text-lg max-w-2xl mx-auto">
           Master all eight CISSP domains through interactive lessons and expert guidance from our AI mentors.
         </p>
+      </motion.div>
+
+      {/* Cyber Mascot Welcome */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, delay: 0.05 }}
+      >
+        <CyberMascot 
+          message="Let's start learning! Choose a domain below and I'll introduce you to your specialized mentor. 📚"
+          variant="default"
+        />
       </motion.div>
 
       {/* Learning Tips */}

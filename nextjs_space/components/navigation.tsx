@@ -54,12 +54,12 @@ export function Navigation() {
     <nav className="glass-strong border-b border-white/10 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
-          {/* Logo */}
+          {/* Logo - Cyber Mascot */}
           <Link href="/dashboard" className="flex items-center gap-3 group">
-            <div className="relative h-10 w-10">
+            <div className="relative h-10 w-10 transition-transform group-hover:scale-110">
               <Image
-                src="/logo.png"
-                alt="Cyberlingo"
+                src="/avatar-cyber.png"
+                alt="Cyber - Cyberlingo Mascot"
                 fill
                 className="object-contain drop-shadow-lg group-hover:drop-shadow-2xl transition-all"
               />
