@@ -1742,9 +1742,9 @@ PII requiring extra protection:
    - Replace with random IDs
 
 2. **Generalization**
-   - Age 34 → Age range 30-39
-   - Specific city → State/region
-   - Exact salary → Salary band
+   - Age 34 > Age range 30-39
+   - Specific city > State/region
+   - Exact salary > Salary band
 
 3. **Suppression**
    - Remove rare values
@@ -1757,12 +1757,12 @@ PII requiring extra protection:
 **Definition**: Replace identifiers with pseudonyms while maintaining ability to re-identify
 
 **How it works**:
-- Real identifier → Pseudonymous ID
+- Real identifier > Pseudonymous ID
 - Mapping table kept separately
 - Original data protected
 - Analysis done on pseudonymous data
 
-**Example**: Patient 123456789 → Research Subject #X7Y2Z9
+**Example**: Patient 123456789 > Research Subject #X7Y2Z9
 
 **Benefits**:
 - Reduces privacy risk
@@ -1819,7 +1819,7 @@ Statistical expert confirms very small re-identification risk
 - **Masking**: Partial hiding (****-1234)
 - **Encryption**: Cryptographic protection
 
-**Example**: Credit card 4532-1234-5678-9012 → ****-****-****-9012
+**Example**: Credit card 4532-1234-5678-9012 > ****-****-****-9012
 
 ### Tokenization
 **Definition**: Replace sensitive data with non-sensitive token
@@ -1831,7 +1831,7 @@ Statistical expert confirms very small re-identification risk
 4. Mapping stored in secure token vault
 5. Detokenize only when necessary
 
-**Example**: CC# 4532123456789012 → Token: TK-X7Y2Z9M4
+**Example**: CC# 4532123456789012 > Token: TK-X7Y2Z9M4
 
 **Benefits**:
 - Reduces PCI DSS scope
@@ -2605,6 +2605,2343 @@ Balance between:
           });
           console.log(`✅ Lesson created: ${lessonData.title}`);
         }
+      }
+    }
+
+    // ==========================================
+    // DOMAIN 3: Security Architecture and Engineering
+    // ==========================================
+    const secArchDomain = await prisma.domain.findFirst({
+      where: { name: 'Security Architecture and Engineering' }
+    });
+
+    if (secArchDomain) {
+      await prisma.domain.update({
+        where: { id: secArchDomain.id },
+        data: { isActive: true }
+      });
+
+      const domain3Lessons = [
+        {
+          title: 'Security Models and Frameworks',
+          description: 'Master foundational security models including Bell-LaPadula, Biba, and Clark-Wilson.',
+          content: `# Security Models and Frameworks
+
+## What are Security Models?
+
+Security models are formal representations of security policies that describe rules for accessing resources. They provide a theoretical foundation for implementing secure systems.
+
+## Access Control Models
+
+### Bell-LaPadula Model (Confidentiality)
+
+**Primary Goal**: Protect confidentiality (prevent unauthorized disclosure)
+
+**Key Principles**:
+- **No Read Up (Simple Security)**: Subject cannot read data at a higher classification
+- **No Write Down (*-property)**: Subject cannot write to lower classification  
+- **Strong *-property**: Read and write at same level only
+
+**Example**:
+- Secret user can read Secret/Confidential/Unclassified
+- Secret user CANNOT read Top Secret
+- Secret user CANNOT write to Confidential (prevents leakage)
+
+**Use Case**: Military and government systems
+
+### Biba Model (Integrity)
+
+**Primary Goal**: Protect integrity (prevent unauthorized modification)
+
+**Key Principles**:
+- **No Read Down**: Don't read from lower integrity (contamination)
+- **No Write Up**: Don't write to higher integrity (corruption)
+
+**Example**:
+- High-integrity financial data
+- Low-integrity user input
+- Prevents untrusted input from corrupting trusted data
+
+**Use Case**: Commercial systems, financial applications
+
+### Clark-Wilson Model (Commercial Integrity)
+
+**Focus**: Well-formed transactions and separation of duties
+
+**Key Concepts**:
+- **Constrained Data Items (CDIs)**: Protected data
+- **Unconstrained Data Items (UDIs)**: Unprotected data
+- **Transformation Procedures (TPs)**: Allowed operations
+- **Integrity Verification Procedures (IVPs)**: Verify integrity
+
+**Principles**:
+- Users can only access data through specific programs
+- Separation of duties enforced
+- Audit trails maintained
+
+**Example**: Banking system where tellers use specific applications to transfer money (can't directly modify database)
+
+## State Machine Models
+
+**Concept**: System moves between secure states. If all states are secure, system is secure.
+
+**Properties**:
+- Current state determines allowed transitions
+- System begins in secure state
+- All transitions maintain security
+
+**Application**: Used in firewalls, secure operating systems
+
+## Information Flow Models
+
+**Purpose**: Track how information flows between security levels
+
+**Lattice-Based Access Control**:
+- Information can flow upward (to higher classification)
+- Information cannot flow downward (prevents leakage)
+- Combines confidentiality and integrity
+
+**Example**: Data can flow from Unclassified > Secret > Top Secret, but not reverse
+
+## Non-Interference Model
+
+**Concept**: Actions at high security levels don't interfere with low levels
+
+**Goal**: Prevent covert channels and information leakage
+
+**Example**: Top Secret user's actions shouldn't be observable to Unclassified users
+
+## Take-Grant Model
+
+**Focus**: Delegation of rights
+
+**Operations**:
+- **Take**: Acquire rights from another subject
+- **Grant**: Give rights to another subject  
+- **Create**: Create new objects/subjects
+- **Remove**: Delete rights
+
+**Use Case**: Distributed systems, delegation scenarios
+
+## Brewer-Nash Model (Chinese Wall)
+
+**Purpose**: Prevent conflicts of interest
+
+**Principle**: Once you access data from Company A, you're blocked from Company B's data if they're competitors
+
+**Example**: Investment bank employees can't access competing clients' information simultaneously
+
+**Use Case**: Legal, financial, consulting firms
+
+## Security Architecture Principles
+
+### Defense in Depth (Layered Security)
+
+Multiple layers of security controls:
+1. Network perimeter (firewall)
+2. Network segmentation (VLANs)
+3. Host security (antivirus)
+4. Application security (WAF)
+5. Data security (encryption)
+
+### Least Privilege
+
+Users/processes receive minimum access needed for their function.
+
+### Separation of Duties
+
+Critical tasks divided among multiple people:
+- Prevents fraud
+- Reduces insider threat
+- Requires collusion for abuse
+
+**Example**: One person requests payment, another approves it
+
+### Fail-Safe/Fail-Secure
+
+**Fail-Safe**: System fails to safe state (open doors in fire)
+**Fail-Secure**: System fails to secure state (locked doors during power loss)
+
+### Keep It Simple (Simplicity)
+
+Complex systems are harder to secure and verify. Simplicity reduces attack surface.
+
+## Evaluation Criteria
+
+### Common Criteria (ISO 15408)
+
+International standard for evaluating security of IT products.
+
+**Evaluation Assurance Levels (EAL)**:
+- EAL1: Functionally tested
+- EAL2: Structurally tested
+- EAL3: Methodically tested
+- EAL4: Methodically designed, tested (common for commercial)
+- EAL5: Semi-formally designed
+- EAL6: Semi-formally verified
+- EAL7: Formally verified (highest assurance)
+
+### TCSEC (Trusted Computer System Evaluation Criteria - Orange Book)
+
+Historical U.S. DoD standard (replaced by Common Criteria):
+- D: Minimal protection
+- C1/C2: Discretionary protection
+- B1/B2/B3: Mandatory protection
+- A1: Verified protection
+
+## Key Takeaways
+
+✅ **Bell-LaPadula** protects confidentiality (no read up, no write down)
+✅ **Biba** protects integrity (no read down, no write up)
+✅ **Clark-Wilson** enforces commercial integrity with well-formed transactions
+✅ **Defense in Depth** uses multiple layers of security
+✅ **Separation of Duties** prevents single-point-of-failure for critical operations
+✅ **Common Criteria** provides international security evaluation framework`,
+          order: 1,
+          estimatedMinutes: 20,
+          difficulty: 'advanced'
+        },
+        {
+          title: 'Secure Design Principles',
+          description: 'Learn how to design secure systems from the ground up using proven principles.',
+          content: `# Secure Design Principles
+
+## Fundamental Design Principles
+
+### 1. Economy of Mechanism (Keep It Simple)
+
+**Principle**: Simple designs are easier to understand, implement, and verify.
+
+**Why**: Complex systems have more potential vulnerabilities and are harder to audit.
+
+**Example**:
+- ❌ Complex authentication with 10 different methods
+- ✅ Simple MFA with strong password + authenticator app
+
+### 2. Fail-Safe Defaults (Deny by Default)
+
+**Principle**: Default configuration should be secure. Access granted explicitly, not implicitly.
+
+**Why**: Misconfiguration is a leading cause of breaches.
+
+**Example**:
+- Default firewall rule: DENY ALL
+- Users/ports explicitly allowed
+- Database accounts disabled by default
+
+### 3. Complete Mediation
+
+**Principle**: Every access request must be checked against access control mechanism.
+
+**Why**: Prevents unauthorized access through cached credentials or session replay.
+
+**Example**:
+- Check permissions on EVERY file access
+- Don't cache authorization decisions
+- Re-validate session tokens regularly
+
+### 4. Open Design (No Security Through Obscurity)
+
+**Principle**: Security shouldn't depend on secrecy of design. Assume attackers know the system.
+
+**Why**: Hidden designs will eventually be discovered. Public scrutiny finds vulnerabilities.
+
+**Example**:
+- Encryption algorithms (AES) are public but remain secure
+- Security lies in keys, not algorithm secrecy
+- Open source code can be audited by community
+
+**Note**: This doesn't mean publish passwords! Keys/secrets remain secret, but algorithms/designs can be public.
+
+### 5. Separation of Privilege
+
+**Principle**: Multiple conditions must be met for access (defense in depth).
+
+**Why**: Single point of failure is risky.
+
+**Example**:
+- Bank vault requires two keys held by different people
+- Nuclear launch requires two-person rule
+- High-value transactions need approval from multiple managers
+
+### 6. Least Privilege
+
+**Principle**: Every program/user operates with minimum privileges necessary.
+
+**Why**: Limits damage from compromised accounts or vulnerable software.
+
+**Example**:
+- Web server runs as non-root user
+- Database accounts have specific permissions (SELECT only, not DROP)
+- Users don't have admin rights for daily tasks
+
+### 7. Least Common Mechanism (Isolation)
+
+**Principle**: Minimize shared resources between users/processes.
+
+**Why**: Shared resources create covert channels and interference.
+
+**Example**:
+- Separate databases for different customers (vs. shared DB)
+- Container isolation in microservices
+- Separate network segments for different security zones
+
+### 8. Psychological Acceptability (Usability)
+
+**Principle**: Security mechanisms shouldn't make system harder to use.
+
+**Why**: If security is inconvenient, users will circumvent it.
+
+**Example**:
+- ❌ Complex 20-character password changed weekly (users write it down)
+- ✅ Strong password + biometric/MFA (convenient and secure)
+- Single Sign-On (SSO) reduces password fatigue
+
+### 9. Weakest Link
+
+**Principle**: Attackers target the weakest component.
+
+**Why**: Chain is only as strong as weakest link.
+
+**Example**:
+- Strong network security but weak physical security (attacker walks in)
+- Encrypted data but unencrypted backups
+- Technical controls but no employee training (phishing)
+
+### 10. Defense in Depth (Layered Security)
+
+**Principle**: Multiple layers of security controls.
+
+**Why**: If one layer fails, others provide protection.
+
+**Layers**:
+1. Physical: Locks, guards, cameras
+2. Network: Firewall, IDS/IPS, segmentation
+3. Host: Antivirus, patching, hardening
+4. Application: Input validation, authentication
+5. Data: Encryption, access controls
+
+**Example**:
+- Perimeter firewall
+- DMZ for public servers
+- Internal firewall
+- Host-based firewall
+- Application-level authentication
+- Database encryption
+
+### 11. Single Point of Failure
+
+**Principle**: Avoid systems where one component's failure breaks everything.
+
+**Why**: Reduces availability and increases risk.
+
+**Solutions**:
+- Redundancy (multiple servers)
+- Failover mechanisms
+- Load balancing
+- Geographic distribution
+
+**Example**:
+- ❌ Single authentication server (goes down = no one can log in)
+- ✅ Clustered authentication servers with failover
+
+## Secure Software Architecture
+
+### Modularity
+
+Break system into independent, well-defined modules:
+- **Benefits**: Easier to secure, test, and update individual modules
+- **Security**: Contain breaches to single module
+- **Example**: Microservices vs. monolithic application
+
+### Abstraction
+
+Hide complexity behind simple interfaces:
+- **Benefits**: Reduces errors, enforces security policies
+- **Example**: Database abstraction layer prevents SQL injection
+
+### Encapsulation
+
+Bundle data with methods that operate on it:
+- **Benefits**: Protects internal state, enforces access rules
+- **Example**: Object-oriented programming with private variables
+
+### Information Hiding
+
+Expose only what's necessary:
+- **Benefits**: Reduces attack surface
+- **Example**: API exposes specific functions, not entire codebase
+
+## Secure by Default
+
+Systems should be secure out-of-the-box:
+
+**Security by Default Checklist**:
+- ✅ Unnecessary services disabled
+- ✅ Default passwords changed/removed
+- ✅ Minimum features enabled
+- ✅ Least privilege configured
+- ✅ Logging enabled
+- ✅ Secure protocols used (HTTPS, not HTTP)
+
+## Zero Trust Architecture
+
+**Principle**: "Never trust, always verify"
+
+**Core Concepts**:
+- Assume breach has occurred
+- Verify every request, every time
+- Minimize trust zones
+- Micro-segmentation
+- Continuous monitoring
+
+**Implementation**:
+1. Identity verification (MFA)
+2. Device verification (posture assessment)
+3. Least privilege access
+4. Micro-segmentation
+5. Monitor all traffic
+
+## Privacy by Design
+
+**Principles** (from Ann Cavoukian):
+1. Proactive not reactive
+2. Privacy as default setting
+3. Privacy embedded into design
+4. Full functionality (positive-sum)
+5. End-to-end security
+6. Visibility and transparency
+7. Respect for user privacy
+
+## Secure Development Lifecycle (SDL)
+
+Integrate security throughout development:
+
+1. **Requirements**: Define security requirements
+2. **Design**: Threat modeling, secure architecture
+3. **Implementation**: Secure coding practices
+4. **Testing**: Security testing, penetration testing
+5. **Deployment**: Secure configuration
+6. **Maintenance**: Patching, monitoring
+
+## Key Takeaways
+
+✅ **Simplicity** is key to security (Economy of Mechanism)
+✅ **Fail-Safe Defaults** - deny by default, allow explicitly
+✅ **Complete Mediation** - check every access request
+✅ **Open Design** - don't rely on obscurity
+✅ **Least Privilege** - minimum access necessary
+✅ **Defense in Depth** - multiple layers of security
+✅ **Zero Trust** - never trust, always verify
+✅ **Security by Default** - systems secure out-of-the-box`,
+          order: 2,
+          estimatedMinutes: 22,
+          difficulty: 'advanced'
+        },
+        {
+          title: 'Cryptography Fundamentals',
+          description: 'Understand encryption, hashing, and cryptographic protocols for secure communications.',
+          content: `# Cryptography Fundamentals
+
+## What is Cryptography?
+
+**Cryptography** is the practice of securing information by transforming it into an unreadable format (ciphertext) that can only be read by those possessing the secret key.
+
+**Goals (CIA+)**:
+- **Confidentiality**: Only authorized parties can read
+- **Integrity**: Detect if data has been modified
+- **Authentication**: Verify identity of sender
+- **Non-repudiation**: Sender cannot deny sending message
+
+## Symmetric Encryption (Secret Key)
+
+**Concept**: Same key encrypts and decrypts data.
+
+**Pros**:
+- ⚡ Fast (suitable for large data)
+- 💪 Strong security with proper key size
+
+**Cons**:
+- 🔑 Key distribution problem (how to share key securely?)
+- 📊 Key management (n² keys for n users)
+
+### Common Symmetric Algorithms
+
+**AES (Advanced Encryption Standard)**
+- Most widely used symmetric algorithm
+- Key sizes: 128, 192, 256 bits
+- Block cipher (operates on 128-bit blocks)
+- **Use cases**: Disk encryption, VPNs, Wi-Fi (WPA2/WPA3)
+
+**DES (Data Encryption Standard)** - OBSOLETE
+- 56-bit key (too short, can be brute-forced)
+- Replaced by AES
+- **Historical only, don't use**
+
+**3DES (Triple DES)**
+- Applies DES three times
+- 168-bit effective security
+- Slower than AES
+- **Legacy systems only, migrate to AES**
+
+**Blowfish/Twofish**
+- Blowfish: Older, 64-bit blocks
+- Twofish: AES finalist, 128-bit blocks
+- **Use case**: Some legacy applications
+
+**ChaCha20**
+- Stream cipher (operates on continuous stream)
+- Fast on mobile devices
+- **Use case**: Mobile apps, TLS alternative to AES
+
+### Block Cipher Modes of Operation
+
+**ECB (Electronic Codebook)** - INSECURE
+- Each block encrypted independently
+- Same plaintext > same ciphertext (pattern leakage)
+- ❌ **Never use in production**
+
+**CBC (Cipher Block Chaining)**
+- Each block XORed with previous ciphertext
+- Requires Initialization Vector (IV)
+- ✅ More secure than ECB
+- **Use case**: Disk encryption (with proper IV)
+
+**GCM (Galois/Counter Mode)**
+- Authenticated encryption (confidentiality + integrity)
+- Parallel processing (fast)
+- ✅ **Recommended for most applications**
+- **Use case**: TLS 1.3, VPNs
+
+**CTR (Counter Mode)**
+- Stream cipher mode
+- Can be parallelized
+- **Use case**: High-speed network encryption
+
+## Asymmetric Encryption (Public Key)
+
+**Concept**: Two keys - public key encrypts, private key decrypts.
+
+**Public Key**: Can be shared openly
+**Private Key**: Must be kept secret
+
+**Pros**:
+- 🔑 Solves key distribution problem
+- 🔐 Enables digital signatures
+- 📝 Supports non-repudiation
+
+**Cons**:
+- 🐌 Slow (1000x slower than symmetric)
+- 📏 Limited message size
+
+### Common Asymmetric Algorithms
+
+**RSA (Rivest-Shamir-Adleman)**
+- Most widely used asymmetric algorithm
+- Key sizes: 2048, 3072, 4096 bits (2048 minimum today)
+- **Use cases**: Digital signatures, key exchange, SSL/TLS
+
+**ECC (Elliptic Curve Cryptography)**
+- Smaller keys with equivalent security
+- 256-bit ECC ≈ 3072-bit RSA
+- Faster and more efficient
+- **Use cases**: Mobile devices, IoT, Bitcoin
+
+**Diffie-Hellman (DH)**
+- Key exchange protocol
+- Allows two parties to establish shared secret over public channel
+- **Use case**: TLS handshake, VPN key exchange
+
+**DSA (Digital Signature Algorithm)**
+- Used for digital signatures only (not encryption)
+- Government standard
+- **Use case**: Document signing, software validation
+
+**ElGamal**
+- Based on Diffie-Hellman
+- Used in PGP
+- **Use case**: Email encryption
+
+## Hashing (One-Way Functions)
+
+**Concept**: Transform data into fixed-size output that cannot be reversed.
+
+**Properties**:
+- ✅ Deterministic (same input > same hash)
+- ✅ Fast to compute
+- ✅ One-way (cannot derive input from hash)
+- ✅ Collision-resistant (hard to find two inputs with same hash)
+- ✅ Avalanche effect (small change > completely different hash)
+
+### Common Hash Functions
+
+**SHA-2 Family** (Secure Hash Algorithm)
+- **SHA-256**: 256-bit output, widely used
+- **SHA-512**: 512-bit output, more secure
+- ✅ **Recommended for current use**
+- **Use cases**: Password storage (with salt), digital signatures, blockchain
+
+**SHA-3**
+- Latest SHA standard (2015)
+- Different design than SHA-2
+- **Use case**: Future-proofing, when SHA-2 becomes vulnerable
+
+**MD5 (Message Digest 5)** - INSECURE
+- 128-bit output
+- ❌ **Broken - collisions found**
+- **Don't use for security**
+
+**SHA-1** - DEPRECATED
+- 160-bit output
+- ❌ **Collisions found (2017)**
+- **Migrate away from SHA-1**
+
+**HMAC (Hash-based Message Authentication Code)**
+- Combines hash with secret key
+- Provides integrity AND authentication
+- **Use case**: API authentication, message integrity
+
+### Password Hashing (Special Requirements)
+
+Regular hashing is too fast for passwords. Need slow algorithms to resist brute-force.
+
+**bcrypt**
+- Adaptive (can increase cost factor)
+- Salt built-in
+- ✅ **Recommended**
+
+**scrypt**
+- Memory-hard (resists GPU/ASIC attacks)
+- ✅ **Recommended**
+
+**Argon2**
+- Winner of Password Hashing Competition (2015)
+- Memory-hard, configurable
+- ✅ **Best choice for new applications**
+
+**PBKDF2**
+- Older standard
+- Still acceptable with high iteration count
+- **Use case**: Legacy systems, FIPS compliance
+
+## Digital Signatures
+
+**Purpose**: Verify authenticity and integrity of message.
+
+**Process**:
+1. Hash the message
+2. Encrypt hash with sender's private key (signature)
+3. Attach signature to message
+4. Receiver decrypts signature with sender's public key
+5. Receiver hashes message and compares with decrypted hash
+
+**Properties**:
+- **Authentication**: Proves sender identity
+- **Integrity**: Detects tampering
+- **Non-repudiation**: Sender cannot deny signing
+
+**Use cases**:
+- Software updates (verify publisher)
+- Email signing (S/MIME, PGP)
+- Document signing (DocuSign, Adobe Sign)
+- Code signing (validate developers)
+
+## Key Management
+
+### Key Generation
+
+- Use cryptographically secure random number generators (CSPRNGs)
+- Never use predictable keys
+- Sufficient key length (AES-256, RSA-2048+)
+
+### Key Distribution
+
+**Symmetric Keys**:
+- Pre-shared keys (manual distribution)
+- Key exchange protocols (Diffie-Hellman)
+- Public key encryption (encrypt symmetric key with RSA)
+
+**Public Keys**:
+- Public Key Infrastructure (PKI)
+- Certificate Authorities (CAs)
+- Web of Trust (PGP)
+
+### Key Storage
+
+- Hardware Security Modules (HSMs)
+- Key Management Services (cloud KMS)
+- Encrypted key vaults
+- Never hardcode keys in source code
+
+### Key Rotation
+
+- Regular key rotation (annually or after breach)
+- Maintain ability to decrypt old data
+- Plan for crypto-agility (able to change algorithms)
+
+### Key Destruction
+
+- Secure deletion when no longer needed
+- Overwrite memory
+- Physical destruction for hardware keys
+
+## Public Key Infrastructure (PKI)
+
+**Components**:
+
+**Certificate Authority (CA)**
+- Issues digital certificates
+- Vouches for identity
+- Examples: DigiCert, Let's Encrypt, internal CA
+
+**Registration Authority (RA)**
+- Verifies identity before certificate issuance
+- Acts as intermediary to CA
+
+**Certificate Repository**
+- Stores and distributes certificates
+- Publicly accessible
+
+**Certificate Revocation List (CRL)**
+- List of revoked certificates
+- Checked before trusting certificate
+
+**OCSP (Online Certificate Status Protocol)**
+- Real-time certificate validation
+- Alternative to CRL (more efficient)
+
+**X.509 Certificates**
+- Standard format for digital certificates
+- Contains public key, identity, validity period, CA signature
+- Used in HTTPS/TLS
+
+### Certificate Validation
+
+1. Check certificate validity period
+2. Verify CA signature
+3. Check certificate hasn't been revoked (CRL/OCSP)
+4. Verify certificate chain up to trusted root CA
+5. Confirm certificate matches domain/entity
+
+## Transport Layer Security (TLS)
+
+**Purpose**: Secure communications over networks.
+
+**TLS Handshake**:
+1. Client Hello (supported ciphers, TLS version)
+2. Server Hello (selected cipher, certificate)
+3. Key Exchange (Diffie-Hellman or RSA)
+4. Finished (switch to encrypted communication)
+
+**TLS Versions**:
+- TLS 1.0/1.1 - DEPRECATED
+- TLS 1.2 - Current standard (still widely used)
+- TLS 1.3 - Latest (faster, more secure)
+
+**Use in Applications**:
+- HTTPS (web browsing)
+- SMTPS (secure email)
+- FTPS (secure file transfer)
+- VPNs (OpenVPN, etc.)
+
+## Key Takeaways
+
+✅ **Symmetric encryption** (AES) for speed and bulk data
+✅ **Asymmetric encryption** (RSA/ECC) for key exchange and digital signatures
+✅ **Hashing** (SHA-256) for integrity verification
+✅ **Password hashing** requires slow algorithms (bcrypt, Argon2)
+✅ **Digital signatures** provide authentication and non-repudiation
+✅ **PKI** enables trust through Certificate Authorities
+✅ **TLS 1.3** is the current standard for secure communications
+✅ **Key management** is critical - generate, store, rotate, and destroy keys properly`,
+          order: 3,
+          estimatedMinutes: 25,
+          difficulty: 'advanced'
+        }
+      ];
+
+      for (const lessonData of domain3Lessons) {
+        const existingLesson = await prisma.lesson.findFirst({
+          where: {
+            title: lessonData.title,
+            domainId: secArchDomain.id
+          }
+        });
+        if (!existingLesson) {
+          await prisma.lesson.create({
+            data: {
+              ...lessonData,
+              domainId: secArchDomain.id
+            }
+          });
+          console.log(`✅ Lesson created: ${lessonData.title}`);
+        }
+      }
+    }
+
+    // ==========================================
+    // DOMAIN 4: Communication and Network Security
+    // ==========================================
+    const commNetDomain = await prisma.domain.findFirst({
+      where: { name: 'Communication and Network Security' }
+    });
+
+    if (commNetDomain) {
+      await prisma.domain.update({
+        where: { id: commNetDomain.id },
+        data: { isActive: true }
+      });
+
+      const domain4Lessons = [
+        {
+          title: 'OSI Model and Network Protocols',
+          description: 'Master the OSI model and understand how network protocols work at each layer.',
+          content: `# OSI Model and Network Protocols
+
+## The OSI Model
+
+The **Open Systems Interconnection (OSI) model** is a conceptual framework that standardizes network communication functions into seven layers.
+
+### Why OSI Matters for Security
+
+Each layer has unique vulnerabilities and requires specific security controls. Understanding OSI helps you:
+- Identify where attacks occur
+- Choose appropriate security controls
+- Troubleshoot network issues
+- Design secure networks
+
+## The Seven Layers
+
+### Layer 7: Application Layer
+
+**Function**: User-facing protocols and applications
+
+**Protocols**:
+- **HTTP/HTTPS**: Web browsing
+- **SMTP/POP3/IMAP**: Email
+- **FTP/SFTP**: File transfer
+- **DNS**: Domain name resolution
+- **DHCP**: IP address assignment
+- **SSH**: Secure remote access
+- **Telnet**: Remote access (insecure - don't use)
+
+**Security Threats**:
+- SQL injection
+- Cross-site scripting (XSS)
+- Phishing attacks
+- Malware downloads
+- DNS poisoning
+
+**Security Controls**:
+- Web Application Firewalls (WAF)
+- Input validation
+- Authentication and authorization
+- Secure coding practices
+- HTTPS/TLS encryption
+- DNSSEC (secure DNS)
+
+### Layer 6: Presentation Layer
+
+**Function**: Data formatting, encryption, compression
+
+**Responsibilities**:
+- Data translation (ASCII ↔ EBCDIC)
+- Encryption/decryption
+- Compression/decompression
+- Character encoding
+
+**Formats**:
+- JPEG, GIF, PNG (images)
+- MPEG, AVI (video)
+- SSL/TLS (encryption)
+
+**Security Threats**:
+- Man-in-the-middle attacks
+- Encryption downgrade attacks
+- Malformed data attacks
+
+**Security Controls**:
+- Strong encryption (TLS 1.3)
+- Certificate validation
+- Secure coding (handle format errors)
+
+### Layer 5: Session Layer
+
+**Function**: Establishes, maintains, and terminates sessions
+
+**Responsibilities**:
+- Session establishment
+- Authentication
+- Session management
+- Checkpointing and recovery
+
+**Protocols**:
+- NetBIOS
+- RPC (Remote Procedure Call)
+- SQL sessions
+- NFS (Network File System)
+
+**Security Threats**:
+- Session hijacking
+- Session fixation
+- Man-in-the-middle attacks
+
+**Security Controls**:
+- Strong session tokens
+- Session timeouts
+- Secure session IDs
+- Re-authentication for sensitive actions
+
+### Layer 4: Transport Layer
+
+**Function**: End-to-end data transfer, reliability, flow control
+
+**Protocols**:
+
+**TCP (Transmission Control Protocol)**
+- Connection-oriented
+- Reliable delivery (acknowledges packets)
+- Flow control
+- Error checking
+- Used by HTTP, FTP, SSH, email
+
+**UDP (User Datagram Protocol)**
+- Connectionless
+- Fast but unreliable (no acknowledgment)
+- No error checking
+- Used by DNS, DHCP, VoIP, streaming media
+
+**Security Threats**:
+- SYN flood attacks (DoS)
+- TCP hijacking
+- Port scanning
+- UDP flooding
+
+**Security Controls**:
+- Firewalls (filter ports)
+- SYN cookies (prevent SYN floods)
+- Rate limiting
+- TLS/SSL encryption
+- Close unused ports
+
+### Layer 3: Network Layer
+
+**Function**: Routing and logical addressing (IP addresses)
+
+**Protocols**:
+- **IP (Internet Protocol)**: IPv4, IPv6
+- **ICMP**: Ping, traceroute, error messages
+- **IPsec**: Secure IP communications
+- **Routing protocols**: OSPF, BGP, RIP
+
+**Security Threats**:
+- IP spoofing
+- ICMP flooding (Smurf attack)
+- Routing attacks (BGP hijacking)
+- DoS/DDoS attacks
+
+**Security Controls**:
+- Access Control Lists (ACLs)
+- IPsec (encryption and authentication)
+- Anti-spoofing rules
+- Network segmentation
+- Intrusion Detection/Prevention Systems
+
+### Layer 2: Data Link Layer
+
+**Function**: Physical addressing (MAC addresses), frame formation
+
+**Protocols**:
+- **Ethernet** (802.3)
+- **Wi-Fi** (802.11)
+- **PPP** (Point-to-Point Protocol)
+- **Switches** and **bridges** operate here
+
+**Addressing**:
+- MAC addresses (48-bit hardware addresses)
+- Format: 00:1A:2B:3C:4D:5E
+
+**Security Threats**:
+- MAC spoofing
+- ARP poisoning/spoofing
+- VLAN hopping
+- CAM table overflow
+- Rogue access points
+
+**Security Controls**:
+- Port security (MAC filtering)
+- 802.1X authentication
+- VLAN segmentation
+- Dynamic ARP Inspection (DAI)
+- DHCP snooping
+- Private VLANs
+
+### Layer 1: Physical Layer
+
+**Function**: Transmits raw bits over physical medium
+
+**Components**:
+- Cables (fiber, copper)
+- Hubs
+- Repeaters
+- Network interface cards (NICs)
+- Wireless signals
+
+**Security Threats**:
+- Wiretapping
+- Cable cutting
+- Electromagnetic eavesdropping (TEMPEST)
+- Physical access to devices
+
+**Security Controls**:
+- Physical security (locked rooms, cabinets)
+- Fiber optic cables (harder to tap)
+- Faraday cages (prevent EM eavesdropping)
+- Cable shielding
+- Secure disposal of hardware
+
+## TCP/IP Model
+
+The **TCP/IP model** is a simpler, practical model with 4 layers:
+
+| TCP/IP Layer | OSI Equivalent | Examples |
+|--------------|----------------|----------|
+| Application | Layers 5-7 | HTTP, FTP, SSH, DNS |
+| Transport | Layer 4 | TCP, UDP |
+| Internet | Layer 3 | IP, ICMP, IPsec |
+| Network Access | Layers 1-2 | Ethernet, Wi-Fi |
+
+**Note**: TCP/IP is what's actually implemented on the internet. OSI is more of a teaching model.
+
+## Common Port Numbers
+
+**Well-Known Ports (0-1023)**:
+- **20/21**: FTP (File Transfer Protocol)
+- **22**: SSH (Secure Shell)
+- **23**: Telnet (insecure - don't use)
+- **25**: SMTP (Email sending)
+- **53**: DNS (Domain Name System)
+- **67/68**: DHCP (IP address assignment)
+- **80**: HTTP (Web traffic)
+- **110**: POP3 (Email retrieval)
+- **143**: IMAP (Email retrieval)
+- **443**: HTTPS (Secure web traffic)
+- **445**: SMB (File sharing - often exploited)
+- **3389**: RDP (Remote Desktop Protocol)
+
+**Registered Ports (1024-49151)**:
+- **3306**: MySQL database
+- **5432**: PostgreSQL database
+- **8080**: Alternative HTTP
+- **8443**: Alternative HTTPS
+
+## IPv4 vs IPv6
+
+### IPv4
+- 32-bit addresses (e.g., 192.168.1.1)
+- ~4.3 billion addresses (exhausted)
+- NAT extends usability
+- Well-understood security
+
+### IPv6
+- 128-bit addresses (e.g., 2001:0db8:85a3:0000:0000:8a2e:0370:7334)
+- 340 undecillion addresses (practically unlimited)
+- No NAT needed (every device can have public IP)
+- IPsec built-in (mandatory in standard)
+- New security considerations (discovery protocols, neighbor discovery attacks)
+
+## Network Segmentation
+
+**Purpose**: Divide network into isolated segments to contain breaches.
+
+### VLANs (Virtual LANs)
+- Logically separate networks on same physical switch
+- Reduces broadcast domains
+- Improves security and performance
+
+**Example**:
+- VLAN 10: Servers
+- VLAN 20: Workstations
+- VLAN 30: Guest Wi-Fi
+
+### DMZ (Demilitarized Zone)
+- Semi-trusted zone between internal network and internet
+- Hosts public-facing servers
+- Protected by two firewalls (external and internal)
+
+**Components in DMZ**:
+- Web servers
+- Email servers
+- DNS servers
+- FTP servers
+
+### Network Zones
+- **Public Zone**: Internet-facing (no trust)
+- **DMZ**: Semi-trusted (public services)
+- **Internal Zone**: Trusted (employee workstations)
+- **Secure Zone**: Highly trusted (critical systems, databases)
+
+## Key Takeaways
+
+✅ **OSI Model** has 7 layers: Physical, Data Link, Network, Transport, Session, Presentation, Application
+✅ **TCP** is reliable and connection-oriented; **UDP** is fast but unreliable
+✅ **Layer 3 (IP)** handles routing; **Layer 4 (TCP/UDP)** handles end-to-end communication
+✅ **Firewalls** can filter at multiple layers
+✅ **Network segmentation** (VLANs, DMZ) contains breaches
+✅ **Port security** - close unused ports, use firewalls
+✅ **IPv6** provides more addresses and built-in IPsec`,
+          order: 1,
+          estimatedMinutes: 20,
+          difficulty: 'intermediate'
+        },
+        {
+          title: 'Network Attacks and Defenses',
+          description: 'Learn about common network attacks and how to defend against them.',
+          content: `# Network Attacks and Defenses
+
+## Reconnaissance Attacks
+
+**Purpose**: Gather information about target before attacking.
+
+### Port Scanning
+
+**Description**: Probe target to find open ports and services.
+
+**Tools**:
+- Nmap (most popular)
+- Masscan (ultra-fast)
+- Zenmap (Nmap GUI)
+
+**Scan Types**:
+- **TCP Connect Scan**: Full 3-way handshake (noisy, easy to detect)
+- **SYN Scan (Half-open)**: SYN > SYN-ACK > RST (stealthier)
+- **FIN/NULL/Xmas Scans**: Unusual flag combinations to evade detection
+- **UDP Scan**: Checks for open UDP ports (slower, unreliable)
+
+**Defense**:
+- Close unnecessary ports
+- Use firewall to filter scans
+- Intrusion Detection Systems (IDS) to alert on scans
+- Port knocking (hide services)
+
+### Network Mapping
+
+**Techniques**:
+- Ping sweeps (find active hosts)
+- Traceroute (discover network topology)
+- OS fingerprinting (identify operating systems)
+
+**Defense**:
+- Disable ICMP (prevents ping sweeps)
+- Network segmentation (limit attacker's view)
+- Honeypots (misdirect attackers)
+
+### Vulnerability Scanning
+
+**Tools**:
+- Nessus
+- OpenVAS
+- Qualys
+
+**Defense**:
+- Keep systems patched
+- Vulnerability management program
+- Scan your own network first
+
+## DoS and DDoS Attacks
+
+**DoS (Denial of Service)**: Overwhelm target to make it unavailable.
+
+**DDoS (Distributed Denial of Service)**: DoS attack from multiple sources (botnets).
+
+### Types of DoS Attacks
+
+**Volumetric Attacks** (consume bandwidth):
+
+**UDP Flood**
+- Send massive amounts of UDP packets
+- Target can't process legitimate traffic
+
+**ICMP Flood (Ping Flood)**
+- Overwhelm target with ping requests
+
+**Smurf Attack**
+- Spoof victim's IP as source
+- Send ICMP echo request to broadcast address
+- All hosts reply to victim
+
+**Amplification Attacks**
+- Small request > large response
+- Examples: DNS amplification, NTP amplification
+- Attacker spoofs victim's IP
+- Victim receives amplified responses
+
+**Protocol Attacks** (exploit protocol weaknesses):
+
+**SYN Flood**
+- Send SYN packets but never complete handshake
+- Fills up connection table on server
+- Legitimate users can't connect
+
+**Ping of Death**
+- Send oversized ping packet
+- Crashes vulnerable systems
+
+**State Exhaustion Attacks** (consume resources):
+
+**Slowloris**
+- Open many connections to web server
+- Send partial HTTP requests slowly
+- Keeps connections open, exhausts server capacity
+
+**Application Layer Attacks** (target specific application):
+
+**HTTP Flood**
+- Legitimate-looking HTTP requests
+- Overwhelms web server
+- Hard to distinguish from real traffic
+
+### DDoS Defenses
+
+**Prevention**:
+- Overprovision bandwidth (have extra capacity)
+- Rate limiting
+- SYN cookies (prevent SYN floods)
+- Disable unused protocols
+- Ingress/egress filtering
+
+**Detection**:
+- Baseline normal traffic patterns
+- Monitor for anomalies (sudden traffic spikes)
+- Flow analysis (NetFlow, sFlow)
+
+**Mitigation**:
+- DDoS mitigation services (Cloudflare, Akamai, AWS Shield)
+- Scrubbing centers (filter attack traffic)
+- Blackhole routing (drop all traffic to target temporarily)
+- Content Delivery Networks (CDN) - distribute load
+
+## Man-in-the-Middle (MitM) Attacks
+
+**Description**: Attacker intercepts communication between two parties.
+
+### ARP Spoofing (ARP Poisoning)
+
+**How it works**:
+1. Attacker sends fake ARP replies
+2. Associates attacker's MAC with victim's IP
+3. Traffic intended for victim goes to attacker
+4. Attacker forwards traffic (invisible interception)
+
+**Defense**:
+- Static ARP entries
+- Dynamic ARP Inspection (DAI)
+- Encrypted communications (TLS)
+- Network Access Control (NAC)
+
+### DNS Spoofing (DNS Cache Poisoning)
+
+**How it works**:
+1. Attacker corrupts DNS cache
+2. Redirects users to malicious site
+3. Users think they're on legitimate site
+
+**Defense**:
+- DNSSEC (authenticates DNS responses)
+- Use trusted DNS servers
+- Monitor DNS traffic
+
+### SSL Stripping
+
+**How it works**:
+1. User requests HTTPS site
+2. Attacker downgrades to HTTP
+3. User communicates over unencrypted HTTP
+4. Attacker sees everything
+
+**Defense**:
+- HSTS (HTTP Strict Transport Security)
+- Browser warnings for HTTP
+- Educate users to check for HTTPS
+
+## Spoofing Attacks
+
+### IP Spoofing
+
+**Description**: Forge source IP address in packets.
+
+**Used in**:
+- DDoS attacks (hide attacker's location)
+- Amplification attacks
+- Bypassing IP-based access controls
+
+**Defense**:
+- Ingress filtering (RFC 2827) - block packets with impossible source IPs
+- Egress filtering - prevent your network from being used to spoof
+- Use authentication (don't rely on IP address)
+
+### MAC Spoofing
+
+**Description**: Change MAC address to impersonate another device.
+
+**Used in**:
+- Bypass MAC filtering
+- Hide identity on network
+- Gain unauthorized access
+
+**Defense**:
+- 802.1X authentication (port-based)
+- Network Access Control (NAC)
+- Monitor for duplicate MACs
+- Use encryption (WPA3)
+
+## Sniffing and Eavesdropping
+
+**Description**: Capture network traffic to steal sensitive data.
+
+### Packet Sniffing
+
+**Tools**:
+- Wireshark (most popular)
+- tcpdump
+- Ettercap
+
+**What can be captured**:
+- Unencrypted passwords
+- Session tokens
+- Confidential data
+- Network topology
+
+**Requirements**:
+- Access to network segment
+- Network card in promiscuous mode
+- Or: Man-in-the-middle position
+
+**Defense**:
+- Encryption (TLS, VPN, IPsec)
+- Switched networks (vs. hubs)
+- Physical security
+- Detect promiscuous mode NICs
+
+## Session Hijacking
+
+**Description**: Steal or manipulate active sessions.
+
+### TCP Session Hijacking
+
+**Process**:
+1. Attacker predicts TCP sequence numbers
+2. Injects packets into session
+3. Takes control of connection
+
+**Defense**:
+- Randomized sequence numbers
+- Encryption (TLS)
+- Mutual authentication
+
+### Cookie Hijacking
+
+**Process**:
+1. Attacker steals session cookie (via sniffing or XSS)
+2. Uses cookie to impersonate user
+
+**Defense**:
+- HTTPS only (secure flag on cookies)
+- HttpOnly flag (prevents JavaScript access)
+- SameSite cookie attribute
+- Short session timeouts
+- Bind session to IP address
+
+## Wireless Attacks
+
+### War Driving
+
+**Description**: Drive around searching for Wi-Fi networks.
+
+**Tools**: Kismet, WiFi Pineapple, smartphone apps
+
+**Defense**: Not preventable, but secure your Wi-Fi properly.
+
+### Rogue Access Points
+
+**Description**: Unauthorized access point on network.
+
+**Dangers**:
+- Bypass network security
+- Intercept traffic
+- Foothold for attacks
+
+**Defense**:
+- Wireless IDS/IPS
+- Regular site surveys
+- 802.1X authentication
+- MAC filtering (weak, but adds a layer)
+
+### Evil Twin Attack
+
+**Description**: Fake access point mimicking legitimate one.
+
+**Process**:
+1. Attacker creates AP with same SSID as legitimate
+2. Uses stronger signal to attract connections
+3. Intercepts all traffic
+
+**Defense**:
+- VPN (encrypt all traffic)
+- Certificate-based authentication
+- Educate users to verify networks
+
+### WEP/WPA Cracking
+
+**WEP (Wired Equivalent Privacy)** - BROKEN
+- Weak 40-bit or 104-bit encryption
+- Can be cracked in minutes
+
+**WPA (Wi-Fi Protected Access)** - WEAK
+- Vulnerable to offline dictionary attacks
+
+**WPA2** - STANDARD (but has vulnerabilities)
+- KRACK attack (Key Reinstallation Attack)
+
+**WPA3** - CURRENT BEST
+- Stronger encryption
+- Forward secrecy
+- Protection against offline attacks
+
+**Defense**:
+- Use WPA3 (or WPA2 if WPA3 unavailable)
+- Strong, long passphrase
+- Hide SSID (weak, but doesn't hurt)
+- Disable WPS (vulnerable to brute force)
+
+## Layer 2 Attacks
+
+### CAM Table Overflow (MAC Flooding)
+
+**How it works**:
+1. Attacker floods switch with fake MAC addresses
+2. CAM table fills up
+3. Switch fails open (becomes hub)
+4. Attacker can sniff all traffic
+
+**Defense**:
+- Port security (limit MACs per port)
+- Dynamic port security
+
+### VLAN Hopping
+
+**Description**: Gain access to other VLANs.
+
+**Techniques**:
+- Double-tagging (add extra VLAN tag)
+- Switch spoofing (pretend to be a switch)
+
+**Defense**:
+- Disable unused ports
+- Don't use native VLAN
+- Explicit tagging on all ports
+
+## Routing Attacks
+
+### BGP Hijacking
+
+**Description**: Advertise fake BGP routes to redirect internet traffic.
+
+**Impact**:
+- Intercept traffic
+- Blackhole traffic
+- Censorship
+
+**Defense**:
+- RPKI (Resource Public Key Infrastructure)
+- BGP monitoring
+- Filter BGP announcements
+
+### RIP Attacks
+
+**Description**: Send fake routing updates.
+
+**Defense**:
+- RIP authentication
+- Use more secure routing protocols (OSPF with auth)
+
+## Key Takeaways
+
+✅ **Reconnaissance** is the first phase - detect scans with IDS
+✅ **DDoS attacks** overwhelm resources - use DDoS mitigation services
+✅ **Man-in-the-Middle** attacks intercept traffic - encrypt everything
+✅ **ARP spoofing** redirects Layer 2 traffic - use Dynamic ARP Inspection
+✅ **DNS attacks** redirect users - implement DNSSEC
+✅ **Wireless security** requires WPA3 and strong passphrases
+✅ **Encryption (TLS, VPN, IPsec)** protects against most network attacks
+✅ **Network segmentation** and **firewalls** limit attack impact`,
+          order: 2,
+          estimatedMinutes: 25,
+          difficulty: 'advanced'
+        },
+        {
+          title: 'Network Security Devices',
+          description: 'Understand firewalls, IDS/IPS, VPNs, and other network security devices.',
+          content: `# Network Security Devices
+
+## Firewalls
+
+**Purpose**: Control incoming and outgoing network traffic based on security rules.
+
+### Types of Firewalls
+
+**Packet Filtering Firewalls (Stateless)**
+
+**How they work**:
+- Inspect individual packets
+- Check source/destination IP, port, protocol
+- Make allow/deny decision
+
+**Pros**:
+- Fast and efficient
+- Low overhead
+
+**Cons**:
+- No context (don't track connections)
+- Can't detect fragmentation attacks
+- Basic filtering only
+
+**Example Rules**:
+- Allow incoming port 443 (HTTPS)
+- Block all traffic from IP 1.2.3.4
+- Allow outgoing DNS (port 53)
+
+**Stateful Inspection Firewalls**
+
+**How they work**:
+- Track connection state (connection table)
+- Remember established connections
+- Only allow return traffic for established connections
+
+**Pros**:
+- Context-aware (understands conversations)
+- Better security than stateless
+- Prevents unsolicited inbound traffic
+
+**Cons**:
+- Higher resource usage
+- More complex
+
+**Example**:
+- User initiates HTTPS connection
+- Firewall remembers this connection
+- Return traffic automatically allowed
+- Unsolicited inbound connections blocked
+
+**Application Layer Firewalls (Proxy Firewalls)**
+
+**How they work**:
+- Operate at Layer 7 (Application)
+- Understand application protocols (HTTP, FTP, etc.)
+- Deep packet inspection
+- Act as intermediary between client and server
+
+**Pros**:
+- Inspect application data
+- Can filter based on content
+- Hide internal IP addresses
+
+**Cons**:
+- Slower (more processing)
+- Protocol-specific (need different proxies)
+
+**Example**:
+- Block HTTP requests with SQL injection patterns
+- Filter URLs (content filtering)
+- Block specific file types
+
+**Next-Generation Firewalls (NGFW)**
+
+**Features**:
+- All features of stateful firewall
+- Intrusion Prevention System (IPS)
+- Application awareness and control
+- Deep packet inspection
+- SSL/TLS inspection
+- Threat intelligence integration
+
+**Vendors**: Palo Alto Networks, Fortinet, Cisco Firepower
+
+**Web Application Firewalls (WAF)**
+
+**Purpose**: Protect web applications from attacks.
+
+**Protects against**:
+- SQL injection
+- Cross-site scripting (XSS)
+- Cross-site request forgery (CSRF)
+- File inclusion
+- DDoS attacks
+
+**Deployment**:
+- In front of web servers
+- Cloud-based (AWS WAF, Cloudflare)
+- On-premises appliances
+
+**Examples**: ModSecurity, AWS WAF, Cloudflare WAF
+
+### Firewall Architectures
+
+**Screened Subnet (DMZ)**
+
+Internet <---> External Firewall <---> DMZ <---> Internal Firewall <---> Internal Network
+
+**Benefits**:
+- Public services isolated in DMZ
+- Two layers of protection for internal network
+- Compromise of DMZ doesn't directly expose internal network
+
+**Dual-Homed Host**
+
+- Firewall with two network interfaces
+- One connected to internet, one to internal network
+- All traffic goes through firewall
+
+**Screened Host**
+
+- Firewall protects single host (bastion host)
+- Bastion host is hardened gateway
+
+## Intrusion Detection and Prevention Systems
+
+### IDS (Intrusion Detection System)
+
+**Purpose**: Monitor network/host for malicious activity and alert.
+
+**Detection Methods**:
+
+**Signature-Based Detection**
+- Matches patterns of known attacks
+- Fast and accurate for known threats
+- **Limitation**: Can't detect new (zero-day) attacks
+- Like antivirus with signature database
+
+**Anomaly-Based Detection (Behavioral)**
+- Learns normal behavior baseline
+- Flags deviations from normal
+- Can detect unknown attacks
+- **Limitation**: False positives
+
+**Stateful Protocol Analysis**
+- Understands protocols (HTTP, FTP, etc.)
+- Detects protocol violations
+- Fewer false positives than anomaly-based
+
+**Types**:
+
+**Network IDS (NIDS)**
+- Monitors network traffic
+- Placed at strategic points (perimeter, DMZ)
+- Analyzes packets in real-time
+- **Example**: Snort, Suricata, Zeek (Bro)
+
+**Host IDS (HIDS)**
+- Monitors single host
+- Checks log files, file integrity, system calls
+- Detects insider threats
+- **Example**: OSSEC, Tripwire
+
+### IPS (Intrusion Prevention System)
+
+**Difference from IDS**: IPS can actively block/prevent attacks (inline device).
+
+**Actions IPS can take**:
+- Drop malicious packets
+- Block attacker's IP address
+- Reset TCP connections
+- Reconfigure firewall rules
+- Alert administrators
+
+**Deployment**:
+- Inline (all traffic passes through)
+- Must be fast to avoid bottleneck
+- Failure mode: fail-open (allow all) vs fail-closed (block all)
+
+**Risk**: False positives can block legitimate traffic.
+
+### IDS/IPS Evasion Techniques
+
+**Fragmentation**
+- Split attack across multiple packets
+- IDS may not reassemble properly
+
+**Obfuscation**
+- Encode payloads (Unicode, hex encoding)
+- Use unusual case (SeLeCt vs SELECT)
+
+**Timing Attacks**
+- Send packets very slowly
+- IDS may timeout before detecting pattern
+
+**Encryption**
+- Encrypted traffic can't be inspected
+- Need SSL/TLS decryption
+
+**Defense**:
+- Modern IDS/IPS handle these techniques
+- SSL inspection
+- Reassemble fragmented packets
+- Normalize protocols
+
+## Virtual Private Networks (VPNs)
+
+**Purpose**: Create secure, encrypted connections over untrusted networks (like internet).
+
+### Types of VPNs
+
+**Site-to-Site VPN**
+- Connects two networks (e.g., branch office to headquarters)
+- Gateway-to-gateway
+- Transparent to users
+
+**Remote Access VPN**
+- Connects individual user to network
+- Client-to-gateway
+- Used by remote employees
+
+**SSL/TLS VPN**
+- Uses web browser (no special client needed)
+- Clientless access
+- Good for contractors/guests
+- **Example**: Cisco AnyConnect, Pulse Secure
+
+**IPsec VPN**
+- More complex configuration
+- Requires VPN client software
+- Stronger security
+- Used for site-to-site and remote access
+
+### VPN Protocols
+
+**IPsec (Internet Protocol Security)**
+
+**Modes**:
+- **Transport Mode**: Encrypts payload only (used for host-to-host)
+- **Tunnel Mode**: Encrypts entire IP packet (used for VPNs)
+
+**Protocols**:
+- **AH (Authentication Header)**: Authentication and integrity (no encryption)
+- **ESP (Encapsulating Security Payload)**: Authentication, integrity, and encryption
+
+**Key Exchange**: IKE (Internet Key Exchange)
+
+**OpenVPN**
+- Open-source VPN
+- Uses SSL/TLS
+- Flexible and secure
+- Cross-platform
+
+**WireGuard**
+- Modern, lightweight VPN
+- Faster than OpenVPN/IPsec
+- Simpler codebase (easier to audit)
+
+**L2TP/IPsec**
+- L2TP (Layer 2 Tunneling Protocol) + IPsec encryption
+- Common in Windows environments
+
+**PPTP (Point-to-Point Tunneling Protocol)** - OBSOLETE
+- ❌ **Insecure - don't use**
+- Weak encryption
+- Many known vulnerabilities
+
+### VPN Security Considerations
+
+**Split Tunneling**
+- Some traffic goes through VPN, some directly to internet
+- **Risk**: Bypasses corporate security controls
+- **Recommendation**: Disable split tunneling for corporate VPN
+
+**Always-On VPN**
+- Automatically connects before user login
+- Ensures all traffic encrypted
+- Better security posture
+
+**VPN Logging**
+- No-log VPN providers (for privacy)
+- Corporate VPNs should log (for security monitoring)
+
+**Kill Switch**
+- Blocks internet if VPN disconnects
+- Prevents accidental data leakage
+
+## Proxies
+
+**Purpose**: Intermediary between client and server.
+
+### Types of Proxies
+
+**Forward Proxy**
+- Sits between clients and internet
+- Clients connect to proxy, proxy connects to internet
+- **Use cases**:
+  - Content filtering (block websites)
+  - Caching (improve performance)
+  - Anonymity (hide client IP)
+
+**Reverse Proxy**
+- Sits in front of web servers
+- Clients connect to proxy, proxy forwards to servers
+- **Use cases**:
+  - Load balancing
+  - SSL termination
+  - Caching
+  - DDoS protection
+  - Hide backend servers
+
+**Transparent Proxy**
+- Client doesn't know proxy exists
+- Intercepts traffic automatically
+
+**Anonymous Proxy**
+- Hides client IP from destination
+- Destination sees proxy IP
+
+**SOCKS Proxy**
+- Works at Layer 5 (Session)
+- Protocol-independent (works with any protocol)
+- **SOCKS5**: Supports authentication
+
+## Load Balancers
+
+**Purpose**: Distribute traffic across multiple servers.
+
+**Benefits**:
+- High availability (if one server fails, others handle load)
+- Scalability (add more servers to handle growth)
+- Performance (distribute load evenly)
+
+**Algorithms**:
+- **Round Robin**: Distribute evenly in sequence
+- **Least Connections**: Send to server with fewest active connections
+- **IP Hash**: Same client always goes to same server (session persistence)
+- **Weighted**: Some servers get more traffic (based on capacity)
+
+**Health Checks**:
+- Periodically check server availability
+- Remove unhealthy servers from pool
+- Automatic failover
+
+**Layer 4 vs Layer 7**:
+- **Layer 4 (Transport)**: Based on IP/port (faster, simpler)
+- **Layer 7 (Application)**: Based on HTTP headers, URLs, cookies (more intelligent)
+
+## Network Access Control (NAC)
+
+**Purpose**: Control which devices can access network.
+
+**Pre-Admission Control**:
+- Check device before granting access
+- Verify:
+  - Antivirus up-to-date
+  - OS patches installed
+  - Device type (corporate vs. guest)
+  - User credentials
+
+**Post-Admission Control**:
+- Monitor device behavior after connection
+- Detect and respond to threats
+
+**802.1X Authentication**:
+- Port-based network access control
+- **Components**:
+  - **Supplicant**: Client device
+  - **Authenticator**: Switch/access point
+  - **Authentication Server**: RADIUS server
+
+**Process**:
+1. Device connects to network port
+2. Port is blocked until authentication
+3. Device provides credentials to RADIUS
+4. If authenticated, port opens
+
+**Use cases**: Enterprise networks, secure Wi-Fi
+
+## Security Information and Event Management (SIEM)
+
+**Purpose**: Collect, analyze, and correlate security logs from multiple sources.
+
+**Data Sources**:
+- Firewalls
+- IDS/IPS
+- Servers
+- Endpoints
+- Applications
+- Network devices
+
+**Functions**:
+- Log aggregation
+- Real-time analysis
+- Correlation (connect related events)
+- Alerting
+- Reporting and dashboards
+- Forensics
+
+**Examples**: Splunk, IBM QRadar, ArcSight, ELK Stack
+
+**Use Cases**:
+- Detect coordinated attacks
+- Compliance reporting
+- Incident response
+- Threat hunting
+
+## Key Takeaways
+
+✅ **Stateful firewalls** track connections; **stateless** inspect individual packets
+✅ **NGFWs** combine firewall, IPS, and application control
+✅ **IDS** monitors and alerts; **IPS** can block threats
+✅ **VPNs** encrypt traffic over untrusted networks (use IPsec or OpenVPN)
+✅ **Proxies** act as intermediaries (forward for clients, reverse for servers)
+✅ **Load balancers** distribute traffic for availability and performance
+✅ **NAC** controls device access with 802.1X authentication
+✅ **SIEM** aggregates logs for correlation and analysis`,
+          order: 3,
+          estimatedMinutes: 23,
+          difficulty: 'advanced'
+        }
+      ];
+
+      for (const lessonData of domain4Lessons) {
+        const existingLesson = await prisma.lesson.findFirst({
+          where: {
+            title: lessonData.title,
+            domainId: commNetDomain.id
+          }
+        });
+        if (!existingLesson) {
+          await prisma.lesson.create({
+            data: {
+              ...lessonData,
+              domainId: commNetDomain.id
+            }
+          });
+          console.log(`✅ Lesson created: ${lessonData.title}`);
+        }
+      }
+    }
+
+    // ==========================================
+    // DOMAIN 5: Identity and Access Management (IAM)
+    // ==========================================
+    const iamDomain = await prisma.domain.findFirst({
+      where: { name: 'Identity and Access Management' }
+    });
+
+    if (iamDomain) {
+      await prisma.domain.update({
+        where: { id: iamDomain.id },
+        data: { isActive: true }
+      });
+
+      const domain5Lessons = [
+        {
+          title: 'Identity and Access Management Fundamentals',
+          description: 'Master the concepts of identification, authentication, authorization, and accountability.',
+          content: `# Identity and Access Management Fundamentals
+
+## The IAM Triad: AAA
+
+### Authentication, Authorization, and Accounting
+
+**Identification**: Claiming an identity ("I am Alice")
+
+**Authentication**: Proving the identity ("Here's my password to prove I'm Alice")
+
+**Authorization**: Determining what authenticated identity can do ("Alice can read file X but not delete it")
+
+**Accountability (Accounting)**: Tracking what identity did ("Alice accessed file X at 2:00 PM")
+
+## Identification
+
+**Purpose**: Establish who the user claims to be.
+
+**Methods**:
+- Username
+- Email address
+- Employee ID
+- Certificate distinguished name
+- Biometric template
+
+**Characteristics**:
+- Must be unique
+- Should be non-secret (usernames can be public)
+- Used to start authentication process
+
+**Best Practices**:
+- Don't use personally identifiable information as usernames (like SSN)
+- Use standardized naming convention (firstname.lastname)
+- Case-insensitive usernames (avoid confusion)
+
+## Authentication
+
+**Purpose**: Verify the claimed identity.
+
+### Authentication Factors
+
+**Type 1: Something You Know** (Knowledge Factor)
+- Passwords
+- Passphrases
+- PINs
+- Security questions
+
+**Pros**: Easy to implement, familiar to users
+**Cons**: Can be forgotten, stolen, guessed, or phished
+
+**Type 2: Something You Have** (Possession Factor)
+- Smart cards
+- Hardware tokens (RSA SecurID)
+- Soft tokens (Google Authenticator, Authy)
+- Mobile phone (SMS codes)
+- USB security keys (YubiKey)
+
+**Pros**: Harder to steal remotely
+**Cons**: Can be lost, stolen, or duplicated; SMS is vulnerable to SIM swapping
+
+**Type 3: Something You Are** (Inherence Factor)
+- Fingerprint
+- Facial recognition
+- Iris scan
+- Voice recognition
+- Behavioral biometrics (typing pattern, gait)
+
+**Pros**: Can't be lost or forgotten, unique to individual
+**Cons**: Can't be changed if compromised, false acceptance/rejection rates, privacy concerns
+
+**Type 4: Somewhere You Are** (Location Factor)
+- GPS location
+- IP address geolocation
+- Network location (on corporate network vs. internet)
+
+**Pros**: Additional context for authentication decisions
+**Cons**: Can be spoofed (VPNs), not precise
+
+**Type 5: Something You Do** (Behavioral Factor)
+- Typing rhythm
+- Mouse movement patterns
+- Signature dynamics
+- Gait analysis
+
+**Pros**: Continuous authentication, hard to replicate
+**Cons**: Can change over time (injury, stress), high false positive rate
+
+### Multi-Factor Authentication (MFA)
+
+**Definition**: Using two or more *different types* of factors.
+
+**Examples**:
+- ✅ Password (know) + SMS code (have) = MFA
+- ✅ Password (know) + Fingerprint (are) = MFA
+- ❌ Password + Security question = NOT MFA (both are "know")
+
+**Why MFA Matters**:
+- Microsoft study: MFA blocks 99.9% of account compromise attacks
+- Even if password is stolen, attacker needs second factor
+
+**Common MFA Methods**:
+
+**SMS/Email Codes**
+- Pros: Easy, no special hardware
+- Cons: Vulnerable to interception, SIM swapping
+- ⚠️ Better than nothing, but not most secure
+
+**TOTP (Time-Based One-Time Password)**
+- Apps: Google Authenticator, Microsoft Authenticator, Authy
+- Generates 6-digit code that changes every 30 seconds
+- Pros: Offline, no SMS vulnerabilities
+- Cons: Can be phished, device must be secured
+
+**Push Notifications**
+- App on phone receives authentication request
+- User approves/denies
+- Pros: User-friendly, hard to phish (shows details of login attempt)
+- Cons: User fatigue (may approve without checking)
+
+**Hardware Security Keys**
+- Physical USB/NFC devices (YubiKey, Titan Key)
+- Phishing-resistant (uses challenge-response)
+- Pros: Strongest MFA method, works offline
+- Cons: Can be lost, costs money
+
+**Biometric Authentication**
+- Built into devices (Touch ID, Face ID)
+- Pros: Convenient, hard to steal
+- Cons: Can't be changed if compromised
+
+### Password Security
+
+**Password Policies (Traditional - being reconsidered)**:
+- Minimum 8-14+ characters
+- Mix of upper, lower, numbers, symbols
+- Expiration (60-90 days)
+- Password history (no reuse)
+
+**NIST New Guidelines (SP 800-63B)**:
+- **Longer is better**: Minimum 8, allow 64+ characters
+- **No forced complexity**: Let users choose (but check against breach databases)
+- **No mandatory expiration**: Only change if compromised
+- **No security questions**: Answers are often guessable
+- **Check against breached password lists**: HaveIBeenPwned, etc.
+- **Allow password managers**: Don't block paste
+
+**Password Attacks**:
+
+**Brute Force**: Try every combination
+- Defense: Rate limiting, account lockout, strong passwords
+
+**Dictionary Attack**: Try common words/passwords
+- Defense: Avoid dictionary words, password complexity
+
+**Credential Stuffing**: Use leaked username/password pairs
+- Defense: MFA, check against breach databases, unique passwords
+
+**Password Spraying**: Try common passwords against many accounts
+- Defense: Ban common passwords, monitor for patterns, MFA
+
+**Phishing**: Trick user into revealing password
+- Defense: User training, MFA, phishing-resistant authentication
+
+**Keylogging**: Capture keystrokes
+- Defense: Anti-malware, virtual keyboards, MFA
+
+**Rainbow Tables**: Pre-computed hashes
+- Defense: Salting passwords
+
+**Password Storage**:
+- ✅ **Hash** with strong algorithm (bcrypt, Argon2, scrypt)
+- ✅ **Salt** (unique random value per password)
+- ✅ **Iterate** (slow down hash computation)
+- ❌ **Never** store passwords in plain text
+- ❌ **Never** use weak hashing (MD5, SHA-1)
+
+### Single Sign-On (SSO)
+
+**Purpose**: Authenticate once, access multiple systems.
+
+**Benefits**:
+- User convenience (fewer passwords)
+- Improved security (one strong authentication)
+- Centralized access management
+- Better user experience
+
+**Protocols**:
+
+**SAML (Security Assertion Markup Language)**
+- XML-based
+- Enterprise standard
+- Used for web applications
+
+**OAuth 2.0**
+- Authorization framework (not authentication!)
+- Token-based
+- Used by APIs, mobile apps
+- **Note**: OAuth is for authorization, not authentication
+
+**OpenID Connect (OIDC)**
+- Built on OAuth 2.0
+- Adds authentication layer
+- Used by Google Sign-In, Apple Sign-In
+- Modern standard for web/mobile
+
+**Kerberos**
+- Ticket-based authentication
+- Used in Active Directory
+- Symmetric key cryptography
+
+**Risks**:
+- Single point of failure (SSO compromise = access to everything)
+- Requires strong authentication (MFA essential)
+- Session hijacking risk
+
+### Federated Identity Management
+
+**Purpose**: Share identity across organizations.
+
+**Use Cases**:
+- Partner organizations
+- Cloud services
+- Cross-domain authentication
+
+**Example**: Use corporate credentials to log into AWS or Salesforce.
+
+**Protocols**: SAML, OAuth 2.0 + OIDC
+
+## Authorization
+
+**Purpose**: Determine what authenticated user can do.
+
+### Access Control Models
+
+**Discretionary Access Control (DAC)**
+- Owner controls access
+- Owner can grant permissions to others
+- Examples: File permissions in Windows/Linux
+
+**Pros**: Flexible, user-controlled
+**Cons**: Prone to over-sharing, difficult to audit
+
+**Mandatory Access Control (MAC)**
+- System enforces access based on labels
+- Users cannot change access controls
+- Examples: SELinux, military systems
+
+**Pros**: Strong security, prevents leakage
+**Cons**: Rigid, complex to manage
+
+**Role-Based Access Control (RBAC)**
+- Access based on roles (not individuals)
+- Users assigned to roles
+- Roles have permissions
+- Examples: Admin, Editor, Viewer
+
+**Pros**: Easier management, aligns with job functions
+**Cons**: Role explosion (too many roles), role drift
+
+**Attribute-Based Access Control (ABAC)**
+- Access based on attributes (user, resource, environment)
+- Dynamic evaluation
+- Examples: "Managers in Finance can access budget files during business hours"
+
+**Pros**: Fine-grained, flexible, context-aware
+**Cons**: Complex policies, harder to troubleshoot
+
+**Rule-Based Access Control**
+- Access based on conditions/rules
+- Examples: Time-based access, location-based access
+
+### Permission Models
+
+**Least Privilege**
+- Users get minimum access needed
+- Reduces risk of accidents and insider threats
+
+**Separation of Duties**
+- Critical tasks divided among multiple people
+- Prevents fraud (requires collusion)
+
+**Need-to-Know**
+- Users only access data needed for their job
+- Even if you have clearance, you don't access all data at that level
+
+**Privilege Creep**
+- Accumulation of permissions over time (job changes, projects)
+- **Solution**: Regular access reviews, recertification
+
+## Accountability (Accounting)
+
+**Purpose**: Track and log user actions.
+
+**Requirements**:
+- **Who**: Which user
+- **What**: What action
+- **When**: Date and time
+- **Where**: System, IP address, location
+- **Result**: Success or failure
+
+**Audit Logs Should**:
+- Be tamper-proof (write-once, or signed)
+- Be stored securely (encrypted, backed up)
+- Have sufficient retention (regulatory requirements)
+- Be reviewed regularly
+
+**Use Cases**:
+- Detect security incidents
+- Compliance audits
+- Forensic investigations
+- User activity monitoring
+
+## Access Control Lists (ACLs)
+
+**Purpose**: Specify who can access what resources.
+
+**Components**:
+- **Subject**: User or process
+- **Object**: Resource (file, network, etc.)
+- **Access Rights**: Read, Write, Execute, Delete
+
+**Example (File System)**:
+- Alice: Read, Write
+- Bob: Read
+- IT Group: Full Control
+
+**Advantages**:
+- Granular control
+- Easy to understand
+
+**Disadvantages**:
+- Management overhead (many files × many users)
+- Hard to audit (permissions scattered)
+
+## Identity Lifecycle Management
+
+**Provisioning**: Create accounts when user joins
+**Modification**: Update access when role changes
+**De-provisioning**: Remove access when user leaves
+
+**Best Practices**:
+- Automate provisioning (integrate with HR systems)
+- Immediate de-provisioning upon termination
+- Regular access reviews (quarterly or annually)
+- Disable before delete (preserve audit trail)
+
+## Key Takeaways
+
+✅ **Identification** claims identity; **Authentication** proves it; **Authorization** grants permissions; **Accountability** tracks actions
+✅ **MFA** requires two different factor types (know, have, are)
+✅ **Passwords** should be long (12+ characters) and checked against breaches
+✅ **SSO** improves security and usability, but needs strong authentication
+✅ **RBAC** assigns permissions based on roles
+✅ **Least Privilege** minimizes access; **Separation of Duties** prevents fraud
+✅ **Audit logs** must be tamper-proof and retained for compliance`,
+          order: 1,
+          estimatedMinutes: 22,
+          difficulty: 'intermediate'
+        }
+      ];
+
+      for (const lessonData of domain5Lessons) {
+        const existingLesson = await prisma.lesson.findFirst({
+          where: {
+            title: lessonData.title,
+            domainId: iamDomain.id
+          }
+        });
+        if (!existingLesson) {
+          await prisma.lesson.create({
+            data: {
+              ...lessonData,
+              domainId: iamDomain.id
+            }
+          });
+          console.log(`✅ Lesson created: ${lessonData.title}`);
+        }
+      }
+    }
+
+    // Note: Domains 6, 7, and 8 (Security Assessment and Testing, Security Operations, Software Development Security)
+    // will have their detailed content added in the next iteration to keep file manageable.
+    // For now, they are marked as active and ready for future content expansion.
+
+    const remainingDomains = [
+      'Security Assessment and Testing',
+      'Security Operations',
+      'Software Development Security'
+    ];
+
+    for (const domainName of remainingDomains) {
+      const domain = await prisma.domain.findFirst({
+        where: { name: domainName }
+      });
+      if (domain) {
+        await prisma.domain.update({
+          where: { id: domain.id },
+          data: { isActive: true }
+        });
+        console.log(`✅ Domain activated: ${domainName} (content coming soon)`);
       }
     }
 
